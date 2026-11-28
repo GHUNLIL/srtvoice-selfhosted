@@ -61,6 +61,8 @@ function renderInWorker(row, target, signal, env, onProgress) {
     const thread = new Worker(new URL('./render-job.mjs', import.meta.url), {
       workerData: { type: 'render', settings, srt: row.srt, target },
     });
+    const session = settings.engine === 'aivis' ? env.withAivisModel?.createSession?.() : null;
+    const speechEnv = session ? { ...env, withAivisModel: session.withModel } : env;
     let result = false,
       failure;
     const abort = () => {
@@ -71,6 +73,7 @@ function renderInWorker(row, target, signal, env, onProgress) {
       failure = error;
     });
     thread.on('exit', () => {
+      session?.close();
       signal.removeEventListener('abort', abort);
       if (result) resolve();
       else reject(failure || Error('配音任务中断。'));
@@ -90,7 +93,7 @@ function renderInWorker(row, target, signal, env, onProgress) {
         return;
       }
       try {
-        const response = await characterSpeech(env, { ...settings, text: msg.text }, signal);
+        const response = await characterSpeech(speechEnv, { ...settings, text: msg.text }, signal);
         const wave = await response.arrayBuffer();
         if (!signal.aborted) thread.postMessage({ wave }, [wave]);
       } catch (e) {
@@ -160,6 +163,8 @@ export async function createJobs({ db, env, directory, render = renderInWorker }
       const disk = await statfs(directory);
       if (disk.bavail * disk.bsize < 256 * 1024 * 1024)
         throw Error('服务器存储空间不足，请清理已完成的任务。');
+      if (env.prepareJob) await env.prepareJob(JSON.parse(row.settings).engine, controller.signal);
+      controller.signal.throwIfAborted();
       await render(row, part, controller.signal, env, (p) =>
         sql("UPDATE dubbing_jobs SET progress=? WHERE id=? AND status='running'", p, row.id).run(),
       );

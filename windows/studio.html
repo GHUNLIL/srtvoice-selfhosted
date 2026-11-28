@@ -1,0 +1,15 @@
+<details id="enginesPanel">
+  <summary>本机配音引擎</summary>
+  <p>选择一个引擎下载到这台电脑。已打开的本机引擎也可以直接使用。</p>
+  <div id="enginesList"></div>
+  <p id="enginesMessage" role="status"></p>
+</details>
+<style>
+#enginesPanel {margin-top: 18px; border: 1px solid #aaa; padding: 8px 12px}
+#enginesPanel summary {font-weight: 650}
+#enginesPanel p {font-size: 13px; margin-top: 6px}
+.engine-row {display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #ddd; padding: 9px 0}
+.engine-row:first-child {margin-top: 8px}
+.engine-row strong, .engine-row small {display: block}
+.engine-row button {min-height: 34px; flex-shrink: 0}
+</style>

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, mkdir, readdir, writeFile, rm, open } from 'node:fs/promises';
+import { mkdtemp, mkdir, readdir, writeFile, rm, open, stat, utimes } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { cloudCatalog } from './cloud-catalog.mjs';
@@ -27,12 +27,24 @@ export async function createModelCache(env) {
     if (!list.ok) throw fail('配音引擎正在启动，请稍后重试。');
     const installed = await list.json();
     const expected = cloudCatalog.find(row=>row[0]===model);
-    if (installed.some(ch=>ch.speaker_uuid===expected[2] && ch.version===item.version)) return;
+    if (installed.some(ch=>ch.speaker_uuid===expected[2] && ch.version===item.version)) {
+      const now = new Date();
+      try { await utimes(join(state, model), now, now); }
+      catch (error) { if (error.code !== 'ENOENT') throw error; }
+      return;
+    }
+
+    if (env.authorizeAivisDownload) await env.authorizeAivisDownload(model);
 
     // Only remove models this cache marked as its own. Operator-installed voices remain pinned.
-    const managed=(await readdir(state)).filter(id=>models.has(id) && id!==model);
-    while(managed.length>=2) {
-      const id=managed.shift();
+    const ids = (await readdir(state)).filter(id => models.has(id) && id !== model);
+    const managed = await Promise.all(ids.map(async id => ({
+      id, lastUsed: (await stat(join(state, id))).mtimeMs,
+    })));
+    managed.sort((a, b) => a.lastUsed - b.lastUsed);
+    // Three files can run concurrently. Keep all three of their models on disk.
+    while (managed.length >= 3) {
+      const {id} = managed.shift();
       const res=await fetch(new URL('/aivm_models/'+id+'/uninstall',endpoint),{method:'DELETE',signal});
       await res.body?.cancel();
       if(!res.ok && res.status!==404) throw fail('服务器暂时无法腾出音色缓存空间。');
@@ -63,7 +75,7 @@ export async function createModelCache(env) {
       await writeFile(join(state,model),'',{mode:0o600});
       const res=await fetch(new URL('/aivm_models/install',endpoint),{method:'POST',body,signal:timeout});
       await res.body?.cancel();
-      if(!res.ok) throw fail('音色安装未完成，请重新试听。');
+      if(!res.ok) throw fail('音色安装失败。请确认引擎允许安装，或在引擎内手动导入此模型。');
     } finally { await rm(scratch,{recursive:true,force:true}); }
   }
   return {speakers,ensure};

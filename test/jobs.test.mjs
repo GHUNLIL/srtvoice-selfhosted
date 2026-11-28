@@ -176,3 +176,23 @@ test('renderer writes exact timeline, leading silence, overlapping cues and stre
   assert.ok(wav.subarray(44 + 22050).some((b) => b !== 0));
   assert.deepEqual(progress, [49, 99]);
 });
+
+test('renderer copies matching mono PCM exactly, including an unaligned buffer view', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'voice-pcm-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const wave = exampleWave();
+  const shared = Buffer.alloc(wave.length + 1);
+  wave.copy(shared, 1);
+  const variants = [wave.buffer.slice(wave.byteOffset, wave.byteOffset + wave.length), shared.subarray(1)];
+  for (const [i, input] of variants.entries()) {
+    const target = join(dir, i + '.wav');
+    await renderJob({
+      srt: '1\n00:00:00,000 --> 00:00:00,100\nテスト。',
+      settings,
+      target,
+      speak: async () => input,
+      onProgress() {},
+    });
+    assert.deepEqual(await readFile(target), wave);
+  }
+});

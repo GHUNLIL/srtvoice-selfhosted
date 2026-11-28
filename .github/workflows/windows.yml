@@ -1,0 +1,31 @@
+name: Build Windows desktop installer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build desktop application and per-user installer
+        run: ./windows/build.ps1
+      - name: Install on Windows and open the native window
+        shell: pwsh
+        run: |
+          $install = Join-Path $env:RUNNER_TEMP 'SRTVoice Installed'
+          $exe = (Resolve-Path dist-windows/SRTVoiceStudio-Setup-x64.exe).Path
+          $setup = Start-Process $exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$install`"" -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Installation failed $($setup.ExitCode)" }
+          $window = Start-Process "$install/SRTVoiceStudio.exe" -ArgumentList '--self-test' -PassThru
+          if (!$window.WaitForExit(75000)) { $window.Kill(); throw 'Desktop UI timed out' }
+          if ($window.ExitCode -ne 0) { throw "Desktop UI failed $($window.ExitCode)" }
+          python windows/verify-app.py "$install"
+          if ($LASTEXITCODE -ne 0) { throw 'Installed app failed batch test' }
+          Get-FileHash -Algorithm SHA256 $exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-desktop-installer
+          path: dist-windows/SRTVoiceStudio-Setup-x64.exe
+          compression-level: 0
+          retention-days: 7

@@ -113,19 +113,22 @@ export async function characterSpeech(env, {engine:id, style, text, rate=0}, sig
   if (id === 'aivis' && env.withAivisModel) {
     const policy = voicePolicies.aivis[selected.uuid];
     return env.withAivisModel(policy.model, signal, () =>
-      synthesize(engine, env, style, text, rate, signal));
+      synthesize(engine, env, style, text, rate, signal, true));
   }
   return synthesize(engine, env, style, text, rate, signal);
 }
 
-async function synthesize(engine, env, style, text, rate, signal) {
+async function synthesize(engine, env, style, text, rate, signal, localAivis = false) {
   const params = {speaker:style};
   const response = await engineFetch(engine, env, 'audio_query', {params:{...params,text}, method:'POST', signal});
   let query;
   try { query = await response.json(); } catch { problem(502, '配音引擎未返回有效的语音参数。'); }
   if (!Number.isFinite(query?.speedScale)) problem(502, '配音引擎未返回有效的语速参数。');
   query.speedScale *= 1 + rate / 100;
-  const speech = await engineFetch(engine, env, 'synthesis', {params, method:'POST', body:query, timeout:90000, signal});
+  signal?.throwIfAborted();
+  // An Aivis inference runs on the engine even if the client disconnects.
+  // Keep the model locked until its inference responds before serving another model.
+  const speech = await engineFetch(engine, env, 'synthesis', {params, method:'POST', body:query, timeout:90000, signal:localAivis ? undefined : signal});
   if (!/^(?:audio\/(?:x-)?wav(?:e)?|application\/octet-stream)(?:;|$)/i.test(speech.headers.get('Content-Type') || '')) {
     await speech.body?.cancel();
     problem(502, '配音引擎未返回所需格式的音频。');

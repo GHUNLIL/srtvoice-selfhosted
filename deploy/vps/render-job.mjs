@@ -2,6 +2,7 @@ import { open } from 'node:fs/promises';
 import { parentPort, workerData } from 'node:worker_threads';
 
 const SAMPLE_RATE = 22050;
+const littleEndian = new Uint8Array(Uint16Array.of(1).buffer)[0] === 1;
 
 export function parseSrt(source) {
   const lines = source
@@ -154,7 +155,7 @@ function characterParts(text) {
 }
 
 function decodeWave(buffer) {
-  const bytes = Buffer.from(buffer);
+  const bytes = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
   if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WAVE')
     throw Error('引擎返回的 WAV 无效。');
   let format, channels, rate, bits, pcm;
@@ -186,6 +187,10 @@ function decodeWave(buffer) {
   const width = bits / 8,
     frames = Math.floor(pcm.length / (width * channels));
   if (!frames) throw Error('引擎返回了空音频。');
+  if (littleEndian && format === 1 && channels === 1 && pcm.byteOffset % 2 === 0) {
+    const mono = new Int16Array(pcm.buffer, pcm.byteOffset, frames);
+    return rate === SAMPLE_RATE ? mono : resample(mono, rate / SAMPLE_RATE);
+  }
   const mono = new Int16Array(frames);
   for (let i = 0; i < frames; i++) {
     let sum = 0;
@@ -261,6 +266,9 @@ export async function renderJob({ srt, settings, target, speak, onProgress }) {
   const subtitles = parseSrt(srt);
   const cues = settings.smart ? narrationGroups(subtitles) : subtitles;
   const file = await open(target, 'wx+', 0o600);
+  const page = Buffer.alloc(65536);
+  const pcmPage = new Int16Array(page.buffer, page.byteOffset, page.length / 2);
+  let previousProgress = 0;
   let length = subtitles.reduce((n, c) => Math.max(n, c.end), 0),
     speechEnd = 0,
     writtenEnd = 0;
@@ -300,7 +308,6 @@ export async function renderJob({ srt, settings, target, speak, onProgress }) {
         src = resample(src, Math.max(0.35, (base + settings.pitch) / base));
       }
       const gain = 1 + settings.volume / 100;
-      const page = Buffer.alloc(65536);
       let used = 0,
         pos = start;
       const flush = async () => {
@@ -326,9 +333,18 @@ export async function renderJob({ srt, settings, target, speak, onProgress }) {
         used = 0;
       };
       for (const block of fitBlocks(src, count)) {
-        for (const sample of block) {
-          page.writeInt16LE(Math.max(-32768, Math.min(32767, sample * gain)), used);
-          used += 2;
+        for (let offset = 0; offset < block.length;) {
+          const size = Math.min(block.length - offset, (page.length - used) / 2);
+          if (littleEndian && gain === 1) {
+            pcmPage.set(block.subarray(offset, offset + size), used / 2);
+          } else {
+            for (let j = 0; j < size; j++) {
+              const sample = Math.max(-32768, Math.min(32767, block[offset + j] * gain));
+              page.writeInt16LE(sample, used + j * 2);
+            }
+          }
+          offset += size;
+          used += size * 2;
           if (used === page.length) await flush();
         }
       }
@@ -336,7 +352,11 @@ export async function renderJob({ srt, settings, target, speak, onProgress }) {
       speechEnd = start + count;
       writtenEnd = Math.max(writtenEnd, speechEnd);
       length = Math.max(length, speechEnd);
-      onProgress(Math.floor(((i + 1) * 99) / cues.length));
+      const progress = Math.floor(((i + 1) * 99) / cues.length);
+      if (progress !== previousProgress) {
+        previousProgress = progress;
+        onProgress(progress);
+      }
     }
     const head = Buffer.alloc(44);
     head.write('RIFF');
