@@ -1,0 +1,29 @@
+name: Docker installation and dubbing
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Exercise the shared scheduler and audio renderer
+        run: node --test test/*.test.mjs
+      - name: Install with Docker Compose and an official Nemo engine
+        env:
+          ADMIN_USERNAME: smoke_operator
+        run: |
+          umask 077
+          openssl rand -hex 24 > "$RUNNER_TEMP/site-password"
+          ./install.sh --password-file "$RUNNER_TEMP/site-password" nemo
+          ./install.sh nemo
+          python3 test/docker-smoke.py "$RUNNER_TEMP/site-password"
+      - name: Inspect service status on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=50 web nemo

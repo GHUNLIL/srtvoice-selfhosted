@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!requirements-linux.lock
+!fetch_models.py
+!server.py
+!licenses/
+!licenses/*

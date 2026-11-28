@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light;
+  font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #161616;
+  background: #fff;
+  accent-color: #171717;
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body, h1, h2, p {margin: 0}
+main {width: min(100%, 1000px); margin: clamp(20px, 4vw, 56px) auto; padding-inline: clamp(16px, 4vw, 42px)}
+header, .result-head, .adjust-actions {display: flex; align-items: center; justify-content: space-between; gap: 12px}
+header {padding-bottom: 18px; border-bottom: 2px solid}
+h1 {font-size: clamp(24px, 3.6vw, 34px); letter-spacing: -.04em; line-height: 1.2}
+h2 {font-size: 18px; line-height: 1.35; margin-bottom: 18px}
+header a, .result-head button, #resetAdjustments {font-size: 14px}
+a {color: inherit; text-underline-offset: .22em}
+.workspace {display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 54px); padding: 26px 0}
+section, .voice-filters > * {min-width: 0}
+.workspace section + section {padding-left: clamp(20px, 3vw, 36px); border-left: 1px solid #c3c3c3}
+label {display: block; margin: 13px 0 5px; font-size: 14px; font-weight: 600}
+small, .catalog-state, .empty, #characterCredit, .task-info span, .task-item details {font-size: 13px; font-weight: 400; color: #555}
+label small {margin-left: 5px}
+button, input, select, output {font: inherit; color: inherit; min-width: 0}
+button, select, input[type=search], .file-picker {background: #fff; border: 1px solid #999; border-radius: 0; min-height: 42px; padding: 8px 10px}
+button {cursor: pointer; border-color: #555; line-height: 1.3}
+button:hover:enabled {background: #eee}
+button:disabled, select:disabled, input:disabled {opacity: .51; cursor: default}
+:focus-visible, .file-picker:focus-within {outline: 2px solid currentColor; outline-offset: 2px}
+select, input[type=search] {width: 100%; font-size: 16px}
+.file-picker {display: flex; align-items: center; gap: 12px; position: relative}
+.file-picker span:first-child {border-right: 1px solid #bbb; padding-right: 12px; flex: none}
+#fileSelection {white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: #555}
+.file-picker input {position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer}
+.voice-filters {display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px}
+.check {display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 0; cursor: pointer}
+.check input {margin: 0; width: 16px; height: 16px}
+#characterCredit {margin-top: 12px}
+.catalog-state {overflow-wrap: anywhere}
+#catalogNote:not(:empty) {display: inline-block; margin: 8px 4px 0 0}
+#retryCatalog {font-size: 13px; min-height: 30px}
+summary {cursor: pointer; width: fit-content; padding-block: 3px}
+#voiceTerms, .task-item details {overflow-wrap: anywhere}
+.adjustments {padding: 14px 0 4px}
+.adjust {display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(54px, auto); align-items: center; gap: 12px; min-height: 44px}
+.adjust label, .adjust input {margin: 0}
+.adjust input {width: 100%; height: 22px}
+output {font-variant-numeric: tabular-nums; font-size: 14px; text-align: right}
+.adjust-actions {justify-content: flex-start; flex-wrap: wrap; margin-block: 8px 20px}
+#resetAdjustments, #clearHistoryBtn {border: none; padding-inline: 3px; text-decoration: underline; text-underline-offset: 3px}
+#clearHistoryBtn:disabled {visibility: hidden}
+.run {border-top: 1px solid #c3c3c3; padding-top: 16px; display: grid; gap: 12px}
+#submitBtn {color: #fff; background: #161616; border-color: #161616; min-height: 44px; font-weight: 650}
+#submitBtn:hover:enabled {background: #363636}
+.results {border-top: 1px solid; padding-top: 15px}
+.result-head h2 {margin: 0}
+.empty, #notice {margin-top: 9px}
+#taskList:not(:empty) + .empty {display: none}
+.task-item {border-top: 1px solid #ccc; margin-top: 12px; padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center}
+.task-info {display: grid; gap: 2px; overflow-wrap: anywhere}
+.task-actions {font-size: 14px}
+audio {display: block; width: 100%; height: 36px}
+.task-item > audio, .task-item > details {grid-column: 1/-1}
+@media (max-width: 690px) {
+  main {margin-block: 18px 30px}
+  header {padding-bottom: 13px}
+  .workspace {grid-template-columns: 1fr; gap: 20px; padding-block: 18px}
+  .workspace section + section {border-left: 0; border-top: 1px solid #bbb; padding: 16px 0 0}
+  h2 {margin-bottom: 12px}
+  .adjust-actions {margin-bottom: 14px}
+}
+.result-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px}
+#queueNote:not(:empty), #localHistory, #sampleAudio:not([hidden]) {margin-block: 12px}
+#queueNote {font-size: 14px}
+.task-actions {display: flex; align-items: center; flex-wrap: wrap; gap: 8px}
+@media(max-width: 460px) {
+  .result-head {align-items: flex-start; flex-wrap: wrap}
+}

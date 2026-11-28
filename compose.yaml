@@ -1,0 +1,107 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: deploy/vps/Dockerfile
+    restart: unless-stopped
+    init: true
+    read_only: true
+    ports:
+      - "127.0.0.1:${SRTVOICE_PORT:-8787}:8787"
+    env_file:
+      - path: ./config/site.env
+        required: false
+      - path: ./config/engines.env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${SRTVOICE_PORT:-8787}}
+      REQUEST_CONCURRENCY: ${REQUEST_CONCURRENCY:-2}
+      JOB_RETENTION_DAYS: ${JOB_RETENTION_DAYS:-7}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      DB_PATH: /data/srt.sqlite
+      TMPDIR: /data/tmp
+      VOICEVOX_VERSIONS_FILE: /app/deploy/vps/voicevox-versions.json
+      AIVIS_MODE: ${AIVIS_MODE:-local}
+      AIVIS_CLOUD_KEY: ${AIVIS_CLOUD_KEY:-}
+      PAY_BASE_URL: ${PAY_BASE_URL:-}
+    volumes:
+      - web_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-0.26.2@sha256:5bab72a79a45f2ad899a531200042800e149670d3b2ad7a5a1d66e5671ddfd3b
+    command: ["--host", "0.0.0.0", "--port", "50021"]
+    restart: unless-stopped
+
+  nemo:
+    image: voicevox/voicevox_nemo_engine:cpu-0.26.0@sha256:1d84571a9d2e13c7f9281ae12e0f40f88546a1d9ced8465c8e0ba512bf88e262
+    command: ["--host", "0.0.0.0", "--port", "50121"]
+    restart: unless-stopped
+
+  aivis:
+    image: ghcr.io/aivis-project/aivisspeech-engine:cpu-1.2.0@sha256:5799c94c3594501be80eeda62106f15439a858c1630d25d1385576581433b192
+    restart: unless-stopped
+    command:
+      - sh
+      - -ec
+      - |
+        install -d -o user -g user -m 0750 /home/user/.local/share/AivisSpeech-Engine-Dev
+        exec gosu user .venv/bin/python ./run.py --host 0.0.0.0
+    volumes:
+      - aivis_data:/home/user/.local/share/AivisSpeech-Engine-Dev
+
+  kokoro:
+    build: ./deploy/kokoro
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    profiles: [tls]
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${SRTVOICE_PORT:-8787}}
+    volumes:
+      - ./deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  setup:
+    image: node:24-bookworm-slim
+    profiles: [tools]
+    network_mode: none
+    read_only: true
+    working_dir: /src
+    entrypoint: ["node", "deploy/vps/init-site.mjs", "/config/site.env", "--password-stdin"]
+    volumes:
+      - ./deploy/vps/init-site.mjs:/src/deploy/vps/init-site.mjs:ro
+      - ./worker/accounts.mjs:/src/worker/accounts.mjs:ro
+      - ./config:/config
+      - type: volume
+        source: web_data
+        target: /existing
+        read_only: true
+        volume:
+          nocopy: true
+
+  fetch-aivis:
+    image: python:3.12-slim-bookworm
+    profiles: [tools]
+    user: "1000:1000"
+    entrypoint: ["python", "/src/install-aivis.py", "/models/Models"]
+    volumes:
+      - ./deploy/vps/install-aivis.py:/src/install-aivis.py:ro
+      - ./deploy/vps/aivis-models.json:/src/aivis-models.json:ro
+      - aivis_data:/models
+
+volumes:
+  web_data:
+  aivis_data:
+  caddy_data:
+  caddy_config:

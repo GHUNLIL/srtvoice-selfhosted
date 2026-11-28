@@ -1,0 +1,464 @@
+[
+  {
+    "name": "まい",
+    "uuid": "e9339137-2ae3-4d41-9394-fb757a7e61e6",
+    "version": "1.0.0",
+    "sha256": "eca53a500a70746f649572ec186d3b98665606b13e8e8e648f9b10fa8c0000c4",
+    "bytes": 250837473
+  },
+  {
+    "name": "阿井田 茂",
+    "uuid": "47e53151-a378-46f3-abee-ce13aa07feb1",
+    "version": "1.0.0",
+    "sha256": "6dabe29de5ec2c1715e12a430805e1bff6ec64a315cccec2d26fad029df83243",
+    "bytes": 251137086
+  },
+  {
+    "name": "花音",
+    "uuid": "a670e6b8-0852-45b2-8704-1bc9862f2fe6",
+    "version": "1.0.0",
+    "sha256": "557984929a6a14ace0cfb1e2456a4c2f022653b55fe35cc8c2473e52723be394",
+    "bytes": 252672654
+  },
+  {
+    "name": "にせ",
+    "uuid": "6d11c6c2-f4a4-4435-887e-23dd60f8b8dd",
+    "version": "1.0.0",
+    "sha256": "6ff7eaa61c24d37434e2c6ab672fc3ba189ecc9118c08918a486ed5316e5c9d3",
+    "bytes": 250240153
+  },
+  {
+    "name": "るな",
+    "uuid": "4f281e78-eba6-495a-8e50-5c322d02b5b1",
+    "version": "1.0.0",
+    "sha256": "d89da50ca3426bbc289608f7afd6912778c4f840e4fa4435cedf9d285c437cb8",
+    "bytes": 254667291
+  },
+  {
+    "name": "morioki",
+    "uuid": "baaae3c0-7b22-4605-8ba5-80c959b41a48",
+    "version": "1.0.0",
+    "sha256": "352858a737b23fe0bd0b7bd73a4956be262aad9bb24a7bf0d1eae9a71a466469",
+    "bytes": 251126564
+  },
+  {
+    "name": "桜音",
+    "uuid": "3328da9a-8124-4619-a853-f7fc2f37889f",
+    "version": "1.0.0",
+    "sha256": "cac25db744778904c96f9373dc1105f66a3cf84596309811ca2874a0733552b3",
+    "bytes": 257202706
+  },
+  {
+    "name": "コハク",
+    "uuid": "22e8ed77-94fe-4ef2-871f-a86f94e9a579",
+    "version": "1.1.0",
+    "sha256": "3f5c08b52bb8a64efd361268580c81510f96c927cd6905aa7dbae6851333270a",
+    "bytes": 255326987
+  },
+  {
+    "name": "fumifumi",
+    "uuid": "71e72188-2726-4739-9aa9-39567396fb2a",
+    "version": "1.0.0",
+    "sha256": "dec42930f9fdd5948831a271fcc8b377f56001273c6d3035cf68465b6dbaf91a",
+    "bytes": 270174574
+  },
+  {
+    "name": "ろてじん（長老ボイス）",
+    "uuid": "696c98a2-c0b7-4fe7-8cf2-c7e9b8a9bd82",
+    "version": "1.0.0",
+    "sha256": "9d23aa4901a9d6ace2ec35fa8933dbaaebdb76f8cfa7d60da0153864497d2bc2",
+    "bytes": 252925401
+  },
+  {
+    "name": "中2",
+    "uuid": "9107b8b6-1ed1-43f5-bebe-0de4df4d229d",
+    "version": "1.0.0",
+    "sha256": "e4fd1c287f65e1ea32a81333b35ebc0db09435d186a97af4aa3d8aeea6351a40",
+    "bytes": 251400471
+  },
+  {
+    "name": "凛音エル",
+    "uuid": "f5017410-fbb5-49e1-97cb-e785f42e15f5",
+    "version": "1.0.0",
+    "sha256": "e7ac9e2636f59d6f6512016d0752f9e9f89c2b3ffd2012a6a1b92791330e23bc",
+    "bytes": 252769346
+  },
+  {
+    "name": "まお",
+    "uuid": "a59cb814-0083-4369-8542-f51a29e72af7",
+    "version": "1.2.0",
+    "sha256": "f87ccea2e8e2de0e0bfe52e803945af903b4086bf25621a015111628f00e4119",
+    "bytes": 258037076
+  },
+  {
+    "name": "ほのか(~現実20代女子AIボイチェン~リアボVC公式モデル)",
+    "uuid": "59f96896-64d2-4378-830a-4d5feb3d81aa",
+    "version": "1.0.0",
+    "sha256": "9416a13da3a8551bba6e5a5311585f07fdce04660c1b5705bcae3e85c1a0552b",
+    "bytes": 251216750
+  },
+  {
+    "name": "zonoko",
+    "uuid": "7fc08a41-b64d-456d-8b22-8e1284674775",
+    "version": "1.0.0",
+    "sha256": "cc976317573f7df001d5a8fed5f8d1e103a03c8f42d8d406e4507a315f6314c2",
+    "bytes": 260287970
+  },
+  {
+    "name": "らせつん",
+    "uuid": "9f36ec0d-8dac-42dc-aff4-149c5f99faad",
+    "version": "1.0.0",
+    "sha256": "86690635cf7e8511bf96e53c33049b0266a46b782e6edcfc40c8ad81fde7c75d",
+    "bytes": 257674070
+  },
+  {
+    "name": "猩々博士 (雑談ボイス)",
+    "uuid": "70a875a9-feae-41e6-a586-8cf9e47c6c0b",
+    "version": "1.0.0",
+    "sha256": "17b6317c08d372ce0b46cc383238a55b06dadcf97e05dff4c83484944d30e1b5",
+    "bytes": 260740301
+  },
+  {
+    "name": "澤原 玄二郎",
+    "uuid": "2e1fdde8-d089-42d7-b64f-cf89952b1bdc",
+    "version": "1.0.0",
+    "sha256": "a17a053af538d51ec6294473f2d30e85580a05154bee56e0d6788dcf118f8c1f",
+    "bytes": 251271122
+  },
+  {
+    "name": "M2",
+    "uuid": "d1a7446f-230d-4077-afdf-923eddabe53c",
+    "version": "1.0.0",
+    "sha256": "8ad58d2b85791f73bbc51216618100db5debfe574373ee28b71549b50bc50278",
+    "bytes": 258047114
+  },
+  {
+    "name": "水巻咲_T2モデル",
+    "uuid": "55696911-05cb-4cd2-bdb9-dbc8bfe6e5c7",
+    "version": "1.0.0",
+    "sha256": "81fe8a75c5e0139d24d661ed78ea750ea02ddcbb20b55022f062f52eee50708d",
+    "bytes": 250585443
+  },
+  {
+    "name": "かりん(現実20代女子AIボイチェン@リアボVC公式モデル)",
+    "uuid": "18972473-ca36-4e06-a33a-5cc14adba0c4",
+    "version": "1.0.0",
+    "sha256": "7857eacb3a88b94c067908f209212196d6195db87692a2df71663753d2758a33",
+    "bytes": 251157459
+  },
+  {
+    "name": "大日椛_T2モデル",
+    "uuid": "fb04b883-13cb-40ef-b0ea-fad060a408e8",
+    "version": "1.0.0",
+    "sha256": "ff11c35fe58a78fccbf26ca7446dbe0acd1d97bf7c1ef5b35a9231fe7fcaaf53",
+    "bytes": 250702326
+  },
+  {
+    "name": "七日週_T2モデル",
+    "uuid": "baa6d55a-d751-49b8-bafb-b3a6555a100c",
+    "version": "1.0.0",
+    "sha256": "55cc327d480da62ff0d504b7acf34643191230b0825c6c2dfd046d1bd9a4c190",
+    "bytes": 251299439
+  },
+  {
+    "name": "わかな(現実20代女子AIボイチェン@リアボVC公式モデル)",
+    "uuid": "f83c385c-829b-40c4-8c11-639027e61636",
+    "version": "1.0.0",
+    "sha256": "859078ca2e287b7084aceec4190a54887d2ddba416bab0523d54d7aa20cfc0c6",
+    "bytes": 251173709
+  },
+  {
+    "name": "れな(現実20代女子AIボイチェン@リアボVC公式モデル)",
+    "uuid": "b1b8072f-809f-4c6d-9ba1-2ca94d9c3663",
+    "version": "1.0.0",
+    "sha256": "2dc764e49667406d97c541475015176052fc618254e35d51c0ce5a5ed69f4b8e",
+    "bytes": 251261356
+  },
+  {
+    "name": "観測症",
+    "uuid": "ed47c952-c253-405e-adba-1172399816a1",
+    "version": "1.0.0",
+    "sha256": "73ae730ed9d714bc956e128a6ccaaf20e2944efd0b1bb474f1ba7e22de93dcd5",
+    "bytes": 250858749
+  },
+  {
+    "name": "ろてじん（匿名インタビュー風）",
+    "uuid": "80fe2db4-5891-4550-a3f3-dff9a91c0946",
+    "version": "1.0.0",
+    "sha256": "a9b91132bff02ce1202b32ebf6fc20ec7b2319d85cbd1bc815752b4073c8b5f6",
+    "bytes": 250770919
+  },
+  {
+    "name": "さつき(現実20代女子AIボイチェン@リアボVC公式モデル)",
+    "uuid": "21d8d535-f206-462d-a3bb-05f8252dede7",
+    "version": "1.0.0",
+    "sha256": "d2708663b114c03c4b124d606660f155411413822a3768c5cbb257d70d850699",
+    "bytes": 251278485
+  },
+  {
+    "name": "もえ(現実20代女子AIボイチェン@リアボVC公式モデル)",
+    "uuid": "9a7feb22-b6f3-4f79-92d9-26849e063fa1",
+    "version": "1.0.0",
+    "sha256": "0798eb70b4fa04bf5e1a92adb8bf17253f3b8094bff3356f7fbaf67daff9fe00",
+    "bytes": 251224802
+  },
+  {
+    "name": "Lux",
+    "uuid": "3dabea2b-cc10-41da-955b-4618ce84e716",
+    "version": "0.2.0",
+    "sha256": "499085a46e43066a2ad736dd54af8cc81ebb20019c0e4252c773b4403031f1ca",
+    "bytes": 257451317
+  },
+  {
+    "name": "木角空_T2モデル",
+    "uuid": "d0471c7d-3adc-4c99-b7b7-0e91c4d9d96f",
+    "version": "1.0.0",
+    "sha256": "1e2a3c958b895a81fd7cb2312103537f960099d8f1c388ec916ce8232a03fe23",
+    "bytes": 250387020
+  },
+  {
+    "name": "みちのくあいり",
+    "uuid": "1b2830f4-8cf1-4184-a0d9-3a1bace3a844",
+    "version": "1.0.0",
+    "sha256": "9f329209d12b048d1da9f37b6836d47d964014906531fa206118a7e15fca03c5",
+    "bytes": 256760730
+  },
+  {
+    "name": "TANAKA",
+    "uuid": "470a41e2-863f-4bf2-8a20-bf7cde0d8f7b",
+    "version": "1.0.0",
+    "sha256": "703b0c1f9de7ac074524654aebb88f35c1b171fe642e9276c59921cbb5d218a4",
+    "bytes": 253841713
+  },
+  {
+    "name": "蒼月ハヤテ",
+    "uuid": "eefe1fbd-d15a-49ae-bc83-fc4aaad680e1",
+    "version": "1.0.0",
+    "sha256": "f2d830cc19255997a07d548eb56bec18182d535953a38f194f76d16143e2cb9d",
+    "bytes": 250129829
+  },
+  {
+    "name": "黄金笑_T2モデル",
+    "uuid": "734c12b6-eaf2-4dbd-8596-8663c72d2afa",
+    "version": "1.0.0",
+    "sha256": "b93d4261ba8bedf0122d0367e86626ad926dece3cfa6c9d677b0dd5738a41f3a",
+    "bytes": 250530956
+  },
+  {
+    "name": "矢月舞_T2モデル",
+    "uuid": "f13c2ec8-1069-403f-a23e-503b3a270c57",
+    "version": "1.0.0",
+    "sha256": "19d466bba801dc399a937a35346d8e2ca1c2e797f56146e337ff7bbe5626db11",
+    "bytes": 249855182
+  },
+  {
+    "name": "yukyu",
+    "uuid": "1f04a608-916c-4d9e-bf6e-b9da5c176f85",
+    "version": "1.0.0",
+    "sha256": "93dc8ab3372ad30f0a63e57bbdb4b2f714d371be3b5897be67073f61697737fb",
+    "bytes": 250712332
+  },
+  {
+    "name": "F2",
+    "uuid": "25b39db7-5757-47ef-9fe4-2b7aff328a18",
+    "version": "1.0.0",
+    "sha256": "0a89c36cc3cd535703d6092022c6d6fab43251b9529c9d004ccc312070ca5aa2",
+    "bytes": 258584663
+  },
+  {
+    "name": "楽町音穏_T3モデル",
+    "uuid": "0e8ea44c-d904-467d-a0e6-81d52b1db098",
+    "version": "1.0.0",
+    "sha256": "ca1708db03f5d42a92995a28200a86392624bb09af2986d2f30ba3779434fc35",
+    "bytes": 250623766
+  },
+  {
+    "name": "リダ / Lida（感情表現モデル）",
+    "uuid": "446d2053-14ca-4b68-897c-380faf555b59",
+    "version": "1.0.0",
+    "sha256": "4be5f80d42295231d6014ad39e96b5449b82d8f43cd6c1d46f2f3f087971f556",
+    "bytes": 255860557
+  },
+  {
+    "name": "葉土此_T2モデル",
+    "uuid": "d200a39c-7c0f-4e03-a947-b3f0cb8d3d6b",
+    "version": "1.0.0",
+    "sha256": "41178f13bdba689328188ce7cbf7f1e1f1a0e0985d837a2455f24884b190c20b",
+    "bytes": 250644375
+  },
+  {
+    "name": "F1",
+    "uuid": "6acf95e8-11a9-414e-aa9c-6dbebf9113ca",
+    "version": "1.0.0",
+    "sha256": "d5e7f6e64c5b1395597e12f6a5e70e0befe3691cec29c659a60b08fbfa60c885",
+    "bytes": 258333682
+  },
+  {
+    "name": "火山夢_T2モデル",
+    "uuid": "e4ee047d-3af4-4936-90eb-29a3c9104709",
+    "version": "1.0.0",
+    "sha256": "817e91655c960cc422e1f823f3439dde1a49870311e2548f66843fbe79fd2f25",
+    "bytes": 249901155
+  },
+  {
+    "name": "宗周定昌",
+    "uuid": "00f29eb2-e12b-4f64-a5e8-4188be62de33",
+    "version": "0.0.1",
+    "sha256": "9accc3be3b8a97b31be9e918ab4e15bafc295e40f3b47b2d30df9a9bedd4b1ad",
+    "bytes": 250590310
+  },
+  {
+    "name": "立神ケイ",
+    "uuid": "b2bee8fc-3f65-4c99-9607-a1075a10066b",
+    "version": "1.0.0",
+    "sha256": "f9ad6bcdecb939dcae02edaedbb8ec4d44540440a0cef041a15ddd36c8d3ee75",
+    "bytes": 253474651
+  },
+  {
+    "name": "M1",
+    "uuid": "d7255c2c-ddd0-425a-808c-662cd94c7f41",
+    "version": "1.0.0",
+    "sha256": "6b53d8f44fab893c035146acec6b1653029cecbcaea0315cac9f27889f59261f",
+    "bytes": 258612542
+  },
+  {
+    "name": "鰻川叶恵_T3モデル",
+    "uuid": "33090ea6-7696-491b-afb9-86fdbc4c2e51",
+    "version": "1.0.0",
+    "sha256": "3deadb2646a0babc2a3964e06f1c8d4c791c11c3f1031983738035e853f822cb",
+    "bytes": 250764776
+  },
+  {
+    "name": "雪降白華_T3モデル",
+    "uuid": "37e49039-522f-4608-b8d6-fc6716ada80e",
+    "version": "1.0.0",
+    "sha256": "84fac1f53a1cde3faac1dd4f9182c978994fb3b69080d02eae306c6b5d151db3",
+    "bytes": 250621883
+  },
+  {
+    "name": "AI Maid K1-3486",
+    "uuid": "01a7121c-a96f-4809-8925-f5f7359be09e",
+    "version": "1.0.0",
+    "sha256": "09a2da9b800ebe787148f2550764698c18fb4d00d9d1bf110db300a41af5e274",
+    "bytes": 250814885
+  },
+  {
+    "name": "地良谷詩_T3モデル",
+    "uuid": "9badaf1f-f664-47de-9754-51ad6936d693",
+    "version": "1.0.0",
+    "sha256": "08dab0dff07dd59ffd913d8e931d5beb6c919e61f9b318c71819477e90f482e0",
+    "bytes": 250737414
+  },
+  {
+    "name": "すみれ(現実20代女子AIボイチェン@リアボVC公式モデル)",
+    "uuid": "2ff1c526-27d4-4eeb-b069-4207ae5fe259",
+    "version": "1.0.0",
+    "sha256": "bbabdf49ee939c3c64408fd88b366fa983f6b74452b1f26718fec57dae0ec4c5",
+    "bytes": 251227168
+  },
+  {
+    "name": "騾馬原杏_T3モデル",
+    "uuid": "9f0d1fba-3acd-439a-8446-ea94e8ca6985",
+    "version": "1.0.0",
+    "sha256": "0f08aaca808a8b5c0a3f1c1dfd002301bbd9b971d5424a162a5230845154b8a2",
+    "bytes": 250700012
+  },
+  {
+    "name": "夢咲舞空_T3モデル",
+    "uuid": "53c4bdca-992e-4289-8cf7-1338b11eb567",
+    "version": "1.0.0",
+    "sha256": "82922d5ba6ef0f616de68e0e4e38a6907acefe56166b0f163baffef860a0ee59",
+    "bytes": 250734452
+  },
+  {
+    "name": "結亜ナル",
+    "uuid": "b79c40e4-8a5e-4f20-802c-2c0eba2f0983",
+    "version": "0.2.0",
+    "sha256": "7cb87a8915569f2e689106ddc4ab23f8174fae78bbbffc7733d4be2e27743e34",
+    "bytes": 250659619
+  },
+  {
+    "name": "はきみて れく(瞭魅推 れく)",
+    "uuid": "70ad7e84-6a10-48d6-8f9a-8dac4bba3c0b",
+    "version": "1.1.0",
+    "sha256": "1411a4eb45d016ee4b446f0b76463f3017e8e1234bff46b1cb9f308488459839",
+    "bytes": 249790174
+  },
+  {
+    "name": "kokuren_3rd",
+    "uuid": "3bef4d35-124e-4ddd-93d3-75f292732195",
+    "version": "1.0.0",
+    "sha256": "4580217ea247ebbe4be65d342579af2847c6158315e0d93bd5ae00980560fbb2",
+    "bytes": 250436094
+  },
+  {
+    "name": "梅𡵅弓哥_T3モデル",
+    "uuid": "1f677b65-741e-4ba4-b029-d5525deb82b8",
+    "version": "1.0.0",
+    "sha256": "33c14f67dd9d25aea674d00ac5412ef4188fe26447f6d92141e1042b8b3471cc",
+    "bytes": 250621071
+  },
+  {
+    "name": "Amene Lila",
+    "uuid": "ddbea2e2-e51f-48da-ace1-197b2c6a77bb",
+    "version": "1.0.0",
+    "sha256": "e196ae460cac7c4232f4f538c7da7b4a8d4d2020d42f9b3f8e2a13c64f84a028",
+    "bytes": 249544688
+  },
+  {
+    "name": "AI Maid K2-3481 Multilingual",
+    "uuid": "623d06c8-18b9-48c1-9dab-e402d26ee68e",
+    "version": "1.0.0",
+    "sha256": "d776894a2863cc8e7e502765b09dfd2d69362c1bca4b424c9b77ac34e018738d",
+    "bytes": 199226461
+  },
+  {
+    "name": "蝶舞和香_T3モデル",
+    "uuid": "7ac45cff-1e2f-4545-91bb-e7b2cc67649b",
+    "version": "1.0.0",
+    "sha256": "26a53dbe25598976ef28cf8c6b8604dae77b5e43c0f8e357af4d7f1efb248522",
+    "bytes": 252709703
+  },
+  {
+    "name": "六弦エレキ",
+    "uuid": "ed0f793d-786c-4fde-8561-e8bbac7bfe1d",
+    "version": "1.0.1",
+    "sha256": "7da376faed1ee4a202e372fa53af7aa7fa598a6ee6281aef832e75c9b0d7dee1",
+    "bytes": 250505864
+  },
+  {
+    "name": "kokuren_voice",
+    "uuid": "e40d5b99-8cde-4442-a45b-0ebec9167506",
+    "version": "1.0.0",
+    "sha256": "9b69580c4c0b7156e47377643abdfa237270b2022beea2dfb7d0560857d0941f",
+    "bytes": 249608062
+  },
+  {
+    "name": "AI Maid K2-3481",
+    "uuid": "16d1e9be-9ea2-4c8e-a73e-89b97a003705",
+    "version": "1.0.0",
+    "sha256": "7c067f1a383cafdb056ed743e54ff92ad74fd9499c4b26a0cb57033e0018112b",
+    "bytes": 250809706
+  },
+  {
+    "name": "MarkN",
+    "uuid": "f79e73ab-3320-473b-8e3f-713c30c39ed1",
+    "version": "1.0.1",
+    "sha256": "1772153792668df2ce337c3a6fe33c057a6b31824a866b08b6c018ecc09eeb3f",
+    "bytes": 250256364
+  },
+  {
+    "name": "すきやき馬太郎",
+    "uuid": "f493ab6c-1ffa-4534-9bbd-2ba398f17cd5",
+    "version": "1.0.0",
+    "sha256": "4e90b846f50d4a414993a3b1b90bcf16f2a2ced9cbba9036853191a6196d3ddc",
+    "bytes": 250036347
+  },
+  {
+    "name": "natto-z",
+    "uuid": "0c032c2d-272a-4030-a75c-74dc6f7662ad",
+    "version": "1.0.0",
+    "sha256": "adcbbfc856cbbad1001837b88c3e93b5af89c5f8f711eef3c95259e9bb067bca",
+    "bytes": 250326431
+  }
+]

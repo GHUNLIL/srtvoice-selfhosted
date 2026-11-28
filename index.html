@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字幕配音</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./studio.css">
+</head><body><main>
+<header><h1>字幕配音</h1><a href="/account">账户</a></header>
+<div class="workspace">
+<section aria-labelledby="source">
+  <h2 id="source">字幕与音色</h2>
+  <label for="srtFiles">字幕文件 <small>多选 .srt，每个上限 2 MiB</small></label>
+  <div class="file-picker"><span>选择文件</span><span id="fileSelection">尚未选择</span><input type="file" id="srtFiles" accept=".srt" multiple></div>
+  <div class="voice-filters">
+    <div><label for="genderFilter">声线</label><select id="genderFilter" disabled><option value="">全部声线</option><option>男声</option><option>女声</option><option>未标注</option></select></div>
+    <div><label for="engineFilter">配音引擎</label><select id="engineFilter" disabled><option value="">全部引擎</option></select></div>
+  </div>
+  <label for="voiceSearch">搜索音色</label><input type="search" id="voiceSearch" placeholder="输入角色或风格名称" autocomplete="off" disabled>
+  <label for="voiceSelect">日语音色 <small id="voiceCount" role="status"></small></label>
+  <select id="voiceSelect" disabled><option value="">正在载入…</option></select>
+  <div class="catalog-state"><span id="catalogNote" role="status"></span><button id="retryCatalog" type="button" hidden>重新加载</button></div>
+  <details id="characterCredit" hidden><summary>署名与使用条件</summary><div id="voiceTerms"></div></details>
+</section>
+<section aria-labelledby="settings">
+  <h2 id="settings">输出设置</h2>
+  <label for="speedModeSelect">时间轴对齐</label>
+  <select id="speedModeSelect"><option value="仅加速" selected>按字幕对齐，仅压缩超时语音</option><option value="加速和减速">拉伸或压缩至字幕时长</option><option value="natural">自然语速，超时顺延</option><option value="smart">旁白模式，合并相邻短句</option></select>
+  <div class="adjustments">
+    <div class="adjust"><label for="rateSlider">语速</label><input type="range" id="rateSlider" min="-50" max="100" value="0" oninput="updateValue('rateSlider','rateVal','%',true)"><output id="rateVal" for="rateSlider">+0%</output></div>
+    <div class="adjust"><label for="pitchSlider">音调</label><input type="range" id="pitchSlider" min="-50" max="50" value="0" oninput="updateValue('pitchSlider','pitchVal','赫兹',true)"><output id="pitchVal" for="pitchSlider">+0赫兹</output></div>
+    <div class="adjust"><label for="volumeSlider">音量</label><input type="range" id="volumeSlider" min="-50" max="50" value="0" oninput="updateValue('volumeSlider','volVal','%',true)"><output id="volVal" for="volumeSlider">+0%</output></div>
+  </div>
+  <div class="adjust-actions"><button type="button" id="sampleBtn" onclick="previewVoice()" disabled>试听当前设置</button><button type="button" id="resetAdjustments" onclick="resetAdjustments()">还原声音参数</button></div>
+  <audio id="sampleAudio" aria-label="当前设置试听" controls hidden></audio>
+  <div class="run"><label class="check"><input type="checkbox" id="autoDlToggle" onchange="toggleAutoDl()">留在本页时自动下载</label><button id="submitBtn" type="button" onclick="submitFiles()" disabled>开始配音</button></div>
+  <p id="notice" role="status" hidden></p>
+</section>
+</div>
+<section class="results" aria-labelledby="history">
+  <div class="result-head">
+    <h2 id="history">配音任务</h2>
+    <div class="result-actions"><span id="archiveLinks"></span><button id="clearHistoryBtn" type="button" disabled>清理已结束任务</button></div>
+  </div>
+  <small>字幕上传后由服务器排队处理，可以关闭网页，稍后登录下载。<span id="retentionNote"></span></small>
+  <p id="queueNote" role="status"></p>
+  <div id="uploadList"></div>
+  <div id="taskList"></div><p id="emptyQueue" class="empty">正在读取任务…</p>
+</section>
+<details id="localHistory" hidden>
+  <summary>此浏览器中的旧配音记录</summary>
+  <button type="button" id="clearLocalBtn">清理本机记录</button>
+  <div id="localList"></div>
+</details>
+</main>
+<script src="./voice-zh.js"></script>
+<script src="./studio.js"></script>
+<script src="./online.js"></script>
+<script src="./jobs.js"></script>
+<script src="./history.js"></script>
+</body></html>
