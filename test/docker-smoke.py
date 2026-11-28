@@ -1,4 +1,4 @@
-"""Check a running single-engine installation using its public HTTP endpoints."""
+"""Check a running installation using its public HTTP endpoints."""
 import io
 import json
 import os
@@ -42,18 +42,26 @@ assert request("/api/me")["admin"]
 assert request("/api/jobs")["concurrency"] == 3
 
 
+engine_names = sys.argv[2:] or ["nemo"]
+
+
 def catalog():
-    voices = request("/api/character-voices")
-    return next((e for e in voices["engines"] if e["id"] == "nemo"), None)
+    engines = {e["id"]: e for e in request("/api/character-voices")["engines"]}
+    return engines if all(name in engines for name in engine_names) else None
 
 
-engine = wait_for(catalog, 480)
-style = engine["characters"][0]["styles"][0]["id"]
+engines = wait_for(catalog, 600)
+voices = {}
+for name in engine_names:
+    speaker = engines[name]["characters"][0]
+    voices[name] = speaker["styles"][0]["id"]
 body = {"filename": "テスト.srt",
         "srt": "1\n00:00:00,250 --> 00:00:03,000\nこんにちは。\n",
-        "settings": {"engine": engine["id"], "style": style}}
+        "settings": {}}
 ids = []
-for _ in range(5):
+for i in range(max(5, len(engine_names))):
+    name = engine_names[i % len(engine_names)]
+    body["settings"] = {"engine": name, "style": voices[name]}
     body["clientId"] = str(uuid.uuid4())
     job = request("/api/jobs", body)["job"]
     ids.append(job["id"])
@@ -78,7 +86,7 @@ def finished():
     return all(j["status"] == "done" for j in jobs)
 
 
-wait_for(finished, 360)
+wait_for(finished, 720)
 direct = request("/api/jobs/" + ids[0] + "/download", binary=True)
 archive = request("/api/jobs/archive?ids=" + ",".join(ids), binary=True)
 with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
@@ -90,4 +98,4 @@ with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
             assert audio.getnframes() == audio.getframerate() * 3
             assert audio.getnchannels() == 1 and audio.getsampwidth() == 2
             assert any(audio.readframes(audio.getnframes()))
-print("5 real Nemo WAVs, timeline lengths, authenticated downloads and UTF-8 ZIP passed")
+print(f"{len(ids)} real WAVs ({', '.join(engine_names)}), timeline lengths, authenticated downloads and UTF-8 ZIP passed")

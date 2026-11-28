@@ -1,5 +1,13 @@
 name: Docker installation and dubbing
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_install:
+        description: Test a fresh install of all four engines
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -13,17 +21,26 @@ jobs:
           node-version: '24'
       - name: Exercise the shared scheduler and audio renderer
         run: node --test test/*.test.mjs
-      - name: Install with Docker Compose and an official Nemo engine
+      - name: Install with Docker Compose and synthesize real WAVs
         env:
           ADMIN_USERNAME: smoke_operator
+          FULL_INSTALL: ${{ inputs.full_install }}
         run: |
           umask 077
           openssl rand -hex 24 > "$RUNNER_TEMP/site-password"
-          ./install.sh --password-file "$RUNNER_TEMP/site-password" nemo
-          ./install.sh nemo
-          python3 test/docker-smoke.py "$RUNNER_TEMP/site-password"
+          if [[ "$FULL_INSTALL" == true ]]; then
+            # The runner ships with unused toolchains. Leave room for four CPU engines.
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+            ./install.sh --password-file "$RUNNER_TEMP/site-password"
+            engines=(aivis voicevox nemo kokoro)
+          else
+            ./install.sh --password-file "$RUNNER_TEMP/site-password" nemo
+            engines=(nemo)
+          fi
+          ./install.sh
+          python3 test/docker-smoke.py "$RUNNER_TEMP/site-password" "${engines[@]}"
       - name: Inspect service status on failure
         if: failure()
         run: |
           docker compose ps -a
-          docker compose logs --tail=50 web nemo
+          docker compose logs --tail=50 web nemo voicevox aivis kokoro
