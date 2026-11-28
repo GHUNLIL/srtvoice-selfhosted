@@ -1,0 +1,38 @@
+[
+  {
+    "id": "aivis",
+    "name": "AivisSpeech",
+    "version": "1.2.0",
+    "uuid": "1b4a5014-d9fd-11ee-b97d-83c170a68ed3",
+    "port": 10101,
+    "url": "https://github.com/Aivis-Project/AivisSpeech-Engine/releases/download/1.2.0/AivisSpeech-Engine-Windows-x64-1.2.0.7z.001",
+    "downloadBytes": 216525495,
+    "sha256": "bfbceba2e14dc7f23c7f3695f9ac0381baf91b15d6544e98384574eaadd271f3",
+    "archive": "7z",
+    "executable": "Windows-x64/run.exe"
+  },
+  {
+    "id": "voicevox",
+    "name": "VOICEVOX",
+    "version": "0.26.2",
+    "uuid": "074fc39e-678b-4c13-8916-ffca8d505d1d",
+    "port": 50021,
+    "url": "https://github.com/VOICEVOX/voicevox_engine/releases/download/0.26.2/voicevox_engine-windows-cpu-0.26.2.7z.001",
+    "downloadBytes": 1894232642,
+    "sha256": "55824ce0267a121c5d8f47c7d5d82a08b5c072f8417fddd20dc4096ac47aeaaa",
+    "archive": "7z",
+    "executable": "windows-cpu/run.exe"
+  },
+  {
+    "id": "nemo",
+    "name": "VOICEVOX Nemo",
+    "version": "0.26.0",
+    "uuid": "208cf94d-43d2-4cf5-abc0-9783cac36d29",
+    "port": 50121,
+    "url": "https://github.com/VOICEVOX/voicevox_nemo_engine/releases/download/0.26.0/voicevox_engine-windows-cpu-0.26.0.7z.001",
+    "downloadBytes": 130210410,
+    "sha256": "68ec74b4bd6ec85f0029fcea458a241fc6f5417476bceb8fc93e4ef23e9ba50b",
+    "archive": "7z",
+    "executable": "windows-cpu/run.exe"
+  }
+]

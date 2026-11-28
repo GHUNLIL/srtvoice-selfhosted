@@ -1,0 +1,208 @@
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, open, readFile, rename, rm, stat } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const directory = new URL('./vendor/', import.meta.url);
+const readManifest = name => readFile(new URL(name, directory), 'utf8').then(JSON.parse);
+
+async function probe(engine) {
+  const kokoro = engine.id === 'kokoro';
+  try {
+    const url = 'http://127.0.0.1:' + engine.port + (kokoro ? '/speakers' : '/engine_manifest');
+    const response = await fetch(url, {signal:AbortSignal.timeout(1500), redirect:'error'});
+    if (!response.ok) { await response.body?.cancel(); return false; }
+    const result = await response.json();
+    if (!kokoro) return result.uuid === engine.uuid;
+    return Array.isArray(result) && result.some(s => s.speaker_uuid === '8c88827b-1d15-5c76-bf25-3359bd50d728');
+  } catch { return false; }
+}
+
+async function download(engine, target, signal, update) {
+  if (!engine.url?.startsWith('https://') || !/^[\da-f]{64}$/.test(engine.sha256) ||
+      !Number.isSafeInteger(engine.downloadBytes) || engine.downloadBytes < 1)
+    throw Error('安装包描述不完整，请重新安装最新版应用。');
+  const response = await fetch(engine.url, {signal});
+  if (!response.ok || !response.body) {
+    await response.body?.cancel();
+    throw Error('官方下载失败（HTTP ' + response.status + '）。请检查网络后重试。');
+  }
+  const handle = await open(target, 'wx');
+  const hash = createHash('sha256');
+  let bytes = 0;
+  try {
+    for await (const chunk of response.body) {
+      bytes += chunk.length;
+      if (bytes > engine.downloadBytes) throw Error('下载包大小与发布清单不符。');
+      hash.update(chunk);
+      await handle.writeFile(chunk);
+      update(Math.floor(bytes * 100 / engine.downloadBytes));
+    }
+  } finally { await handle.close(); }
+  if (bytes !== engine.downloadBytes || hash.digest('hex') !== engine.sha256)
+    throw Error('安装包 SHA-256 校验失败，请重新下载。');
+}
+
+async function unpack(file, dest, signal) {
+  await mkdir(dest);
+  const tar = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+  await new Promise((resolve, reject) => {
+    const extraction = spawn(tar, ['-xf', file, '-C', dest], {windowsHide:true, stdio:'ignore', signal});
+    extraction.once('error', reject);
+    extraction.once('exit', code => code === 0 ? resolve() : reject(Error('解压失败。请检查可用空间和系统 tar.exe。')));
+  });
+}
+
+export async function createEngineManager({dataDir}) {
+  const manifests = await readManifest('speech-engines.json');
+  try { manifests.push(await readManifest('kokoro.json')); }
+  catch (e) { if (e.code !== 'ENOENT') throw e; }
+  const root = join(dataDir, 'engines');
+  const states = new Map(manifests.map(spec => [spec.id, {
+    spec, location:join(root, spec.id + '-' + spec.version), phase:'missing', progress:0, message:'',
+  }]));
+  let closed = false;
+  const info = id => {
+    const state = states.get(id);
+    if (!state) throw Error('未知配音引擎。');
+    return state;
+  };
+  const view = s => ({id:s.spec.id, name:s.spec.name, port:s.spec.port, version:s.spec.version,
+    downloadBytes:s.spec.downloadBytes, progress:s.progress, status:s.phase, message:s.message});
+  const installed = s => stat(join(s.location, s.spec.executable)).then(f => f.isFile(), () => false);
+
+  async function refresh(s) {
+    if (s.task || s.closing) return view(s);
+    const available = await probe(s.spec);
+    const onDisk = available || await installed(s);
+    if (s.task || s.closing) return view(s);
+    if (available) { s.phase = s.child ? 'running' : 'available'; s.message = ''; }
+    else if (s.phase !== 'error') s.phase = onDisk ? 'installed' : 'missing';
+    return view(s);
+  }
+
+  async function installFiles(s, signal) {
+    await mkdir(root, {recursive:true});
+    const staging = await mkdtemp(join(root, '.install-' + s.spec.id + '-'));
+    try {
+      const archive = join(staging, 'engine.' + s.spec.archive);
+      s.phase = 'downloading';
+      s.progress = 0;
+      await download(s.spec, archive, signal, progress => { s.progress = progress; });
+      s.phase = 'extracting';
+      const extracted = join(staging, 'unpacked');
+      await unpack(archive, extracted, signal);
+      if (!(await stat(join(extracted, s.spec.executable))).isFile()) throw Error('安装包缺少引擎启动文件。');
+      signal.throwIfAborted();
+      try { await rename(extracted, s.location); }
+      catch (error) { if (!await installed(s)) throw error; }
+    } finally { await rm(staging, {force:true, recursive:true, maxRetries:4, retryDelay:150}); }
+  }
+
+  async function launch(s, signal) {
+    s.phase = 'starting';
+    const {spec} = s;
+    const kokoro = spec.id === 'kokoro';
+    const exe = join(s.location, spec.executable);
+    const args = ['--host','127.0.0.1','--port', String(spec.port)];
+    if (spec.id === 'aivis') args.push('--disable_sentry');
+    if (kokoro) {
+      args.unshift('-X','utf8','-m','uvicorn','server:app');
+      args.push('--no-access-log');
+    }
+    const child = spawn(exe, args, {
+      cwd:kokoro ? s.location : dirname(exe), windowsHide:true, stdio:'ignore',
+      env:kokoro ? {...process.env, KOKORO_MODEL_DIR:join(s.location, 'models')} : process.env,
+    });
+    s.child = child;
+    let processError;
+    const exited = new Promise(resolve => {
+      child.once('error', e => { processError = e; });
+      child.once('close', code => {
+        processError ??= Error('引擎已退出（' + code + '）。检查所需运行库及端口后可重试。');
+        if (s.child === child) {
+          s.child = undefined;
+          if (s.phase === 'running') { s.phase = 'error'; s.message = processError.message; }
+        }
+        resolve();
+      });
+    });
+    s.exited = exited;
+    try {
+      // Aivis can download its publisher-provided default model on its first start.
+      const deadline = Date.now() + 600_000;
+      while (Date.now() < deadline) {
+        signal.throwIfAborted();
+        if (processError) throw processError;
+        if (await probe(spec)) {
+          signal.throwIfAborted();
+          if (processError) throw processError;
+          s.phase = 'running';
+          return;
+        }
+        await sleep(500, undefined, {signal});
+      }
+      throw Error('引擎启动超时。首次启动艾维斯时需要联网下载默认音色。');
+    } catch (e) {
+      if (s.child === child) child.kill();
+      await exited;
+      throw e;
+    }
+  }
+
+  function run(s, allowInstall) {
+    if (closed || s.closing) throw Error('引擎正在关闭。');
+    if (s.task) return s.task;
+    const controller = new AbortController();
+    s.controller = controller;
+    s.message = '';
+    s.phase = 'starting';
+    s.task = (async () => {
+      if (await probe(s.spec)) {
+        s.phase = s.child ? 'running' : 'available';
+        return;
+      }
+      if (!await installed(s)) {
+        if (!allowInstall) throw Error('请先在「配音引擎」里点击下载，或打开官方引擎。');
+        controller.signal.throwIfAborted();
+        await installFiles(s, controller.signal);
+      }
+      controller.signal.throwIfAborted();
+      await launch(s, controller.signal);
+    })().catch(e => {
+      if (!controller.signal.aborted) {
+        s.phase = 'error';
+        s.message = e.message;
+      }
+      throw e;
+    }).finally(() => { s.task = undefined; s.controller = undefined; });
+    return s.task;
+  }
+  async function stop(id) {
+    const s = info(id);
+    if (s.closing) return s.closing;
+    s.closing = (async () => {
+      s.controller?.abort();
+      await s.task?.catch(() => {});
+      if (s.child) {
+        s.phase = 'stopping';
+        s.child.kill();
+        await s.exited;
+      }
+      s.phase = await installed(s) ? 'installed' : 'missing';
+      s.message = '';
+    })();
+    try { await s.closing; }
+    finally { s.closing = undefined; }
+    return refresh(s);
+  }
+  return {
+    list:() => Promise.all([...states.values()].map(refresh)),
+    start(id) { const s = info(id); run(s, false).catch(() => {}); return view(s); },
+    install(id) { const s = info(id); run(s, true).catch(() => {}); return view(s); },
+    async ensure(id) { const s = info(id); await run(s, false); return view(s); },
+    stop,
+    async close() { closed = true; await Promise.all([...states.keys()].map(stop)); },
+  };
+}
