@@ -1,0 +1,48 @@
+name: Package Windows Kokoro engine
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Tag used in the generated engine manifest
+        required: true
+        default: v1.0.0-windows
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build self-contained Python, the CPU engine and all Japanese voices
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $redist = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory |
+            Where-Object { Test-Path "$($_.FullName)\msvcp140.dll" } |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $redist) { throw "Missing Visual C++ x64 redistributable directory" }
+          $env:SRTVOICE_MSVC_CRT = $redist.FullName
+          python windows/kokoro/build.py dist-kokoro --tag $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY
+      - name: Extract to a clean directory and synthesize Japanese male and female speech
+        run: python windows/kokoro/smoke.py dist-kokoro/Kokoro-Windows-x64.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-kokoro
+          path: dist-kokoro/Kokoro-Windows-x64.zip
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-kokoro-manifest
+          path: dist-kokoro/kokoro.json
+          retention-days: 7
