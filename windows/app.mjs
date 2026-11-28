@@ -251,7 +251,10 @@ async function main() {
   if (args.includes('--stdio')) {
     const input = createInterface({input:process.stdin});
     input.on('line', line => { if (line.trim() === 'open') open(); else if (line.trim() === 'quit') input.close(); });
-    input.on('close', () => void app.close());
+    input.on('close', () => {
+      process.stdin.destroy();
+      void app.close();
+    });
   }
   for (const signal of ['SIGTERM','SIGINT']) process.once(signal, () => void app.close());
 }
