@@ -6,6 +6,7 @@ $runtime = Join-Path $app 'runtime'
 $licenses = Join-Path $app 'licenses'
 $cache = Join-Path $dist 'packages'
 New-Item -Force -Type Directory $runtime,$licenses,$cache | Out-Null
+& ./windows/vendor/fetch-7zr.ps1 $runtime
 function Get-Package($url,$file,$expected) {
     if (!(Test-Path $file) -or ((Get-FileHash -Algorithm SHA256 $file).Hash -ne $expected)) {
         & curl.exe -fLsS --retry 3 --output $file $url
@@ -45,9 +46,9 @@ foreach ($name in $assets) {
     Copy-Item $name $target
 }
 $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-& $csc /nologo /utf8output /codepage:65001 /target:winexe /platform:x64 /optimize+ "/out:$app/SRTVoiceStudio.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/reference:$app/Microsoft.Web.WebView2.Core.dll" "/reference:$app/Microsoft.Web.WebView2.WinForms.dll" windows/Studio.cs
+& $csc /nologo /utf8output /codepage:65001 /target:winexe /platform:x64 /optimize+ "/out:$app/SRTVoiceStudio.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/reference:$app/Microsoft.Web.WebView2.Core.dll" "/reference:$app/Microsoft.Web.WebView2.WinForms.dll" (Join-Path $PSScriptRoot 'Studio.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Desktop launcher compilation failed' }
 $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
 if (!(Test-Path $iscc)) { throw 'Install Inno Setup 6 before building the installer.' }
-& $iscc windows/installer.iss
+& $iscc (Join-Path $PSScriptRoot 'installer.iss')
 if ($LASTEXITCODE -ne 0 -or !(Test-Path "$dist/SRTVoiceStudio-Setup-x64.exe")) { throw 'Installer build failed' }
