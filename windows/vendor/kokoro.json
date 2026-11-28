@@ -1,0 +1,11 @@
+{
+  "id": "kokoro",
+  "name": "Kokoro",
+  "version": "1.0.0",
+  "port": 10202,
+  "downloadBytes": 409733671,
+  "sha256": "3b4422a9decbbcaa2b0f8b18ca5f047c864299e7ba75d3b7e0d65804de5d92ba",
+  "url": "https://github.com/GHUNLIL/srtvoice-selfhosted/releases/download/v1.0.0-windows/Kokoro-Windows-x64.zip",
+  "executable": "runtime/python.exe",
+  "archive": "zip"
+}
