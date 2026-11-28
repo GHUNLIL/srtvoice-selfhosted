@@ -44,17 +44,21 @@ async function download(engine, target, signal, update) {
     throw Error('安装包 SHA-256 校验失败，请重新下载。');
 }
 
-async function unpack(file, dest, signal) {
+async function unpack(file, dest, binDir, signal) {
   await mkdir(dest);
-  const tar = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+  const sevenZip = file.endsWith('.7z');
+  const command = sevenZip ? join(binDir, 'runtime', '7zr.exe') : join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+  const args = sevenZip ? ['x', '-y', '-bd', '-bso0', '-o' + dest, file] : ['-xf', file, '-C', dest];
   await new Promise((resolve, reject) => {
-    const extraction = spawn(tar, ['-xf', file, '-C', dest], {windowsHide:true, stdio:'ignore', signal});
+    const extraction = spawn(command, args, {windowsHide:true, stdio:['ignore','ignore','pipe'], signal});
+    let detail = '';
+    extraction.stderr.on('data', chunk => { detail = (detail + chunk.toString()).slice(-400); });
     extraction.once('error', reject);
-    extraction.once('exit', code => code === 0 ? resolve() : reject(Error('解压失败。请检查可用空间和系统 tar.exe。')));
+    extraction.once('close', code => code === 0 ? resolve() : reject(Error('解压失败（' + code + '）。' + detail.trim())));
   });
 }
 
-export async function createEngineManager({dataDir}) {
+export async function createEngineManager({dataDir, binDir = process.cwd()}) {
   const manifests = await readManifest('speech-engines.json');
   try { manifests.push(await readManifest('kokoro.json')); }
   catch (e) { if (e.code !== 'ENOENT') throw e; }
@@ -69,14 +73,15 @@ export async function createEngineManager({dataDir}) {
     return state;
   };
   const view = s => ({id:s.spec.id, name:s.spec.name, port:s.spec.port, version:s.spec.version,
-    downloadBytes:s.spec.downloadBytes, progress:s.progress, status:s.phase, message:s.message});
+    downloadBytes:s.spec.downloadBytes, installed:!!s.onDisk, progress:s.progress, status:s.phase, message:s.message});
   const installed = s => stat(join(s.location, s.spec.executable)).then(f => f.isFile(), () => false);
 
   async function refresh(s) {
     if (s.task || s.closing) return view(s);
     const available = await probe(s.spec);
-    const onDisk = available || await installed(s);
+    const onDisk = await installed(s);
     if (s.task || s.closing) return view(s);
+    s.onDisk = onDisk;
     if (available) { s.phase = s.child ? 'running' : 'available'; s.message = ''; }
     else if (s.phase !== 'error') s.phase = onDisk ? 'installed' : 'missing';
     return view(s);
@@ -92,7 +97,7 @@ export async function createEngineManager({dataDir}) {
       await download(s.spec, archive, signal, progress => { s.progress = progress; });
       s.phase = 'extracting';
       const extracted = join(staging, 'unpacked');
-      await unpack(archive, extracted, signal);
+      await unpack(archive, extracted, binDir, signal);
       if (!(await stat(join(extracted, s.spec.executable))).isFile()) throw Error('安装包缺少引擎启动文件。');
       signal.throwIfAborted();
       try { await rename(extracted, s.location); }
@@ -113,7 +118,8 @@ export async function createEngineManager({dataDir}) {
     }
     const child = spawn(exe, args, {
       cwd:kokoro ? s.location : dirname(exe), windowsHide:true, stdio:'ignore',
-      env:kokoro ? {...process.env, KOKORO_MODEL_DIR:join(s.location, 'models')} : process.env,
+      env:kokoro ? {...process.env, KOKORO_MODEL_DIR:join(s.location, 'models')} : spec.id === 'aivis'
+        ? {...process.env, LOCALAPPDATA:join(dataDir, 'aivis-data'), APPDATA:join(dataDir, 'aivis-data')} : process.env,
     });
     s.child = child;
     let processError;
@@ -168,6 +174,7 @@ export async function createEngineManager({dataDir}) {
         controller.signal.throwIfAborted();
         await installFiles(s, controller.signal);
       }
+      s.onDisk = true;
       controller.signal.throwIfAborted();
       await launch(s, controller.signal);
     })().catch(e => {
