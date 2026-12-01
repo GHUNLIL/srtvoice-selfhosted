@@ -155,6 +155,20 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
     let body;
     if (method === 'POST') {
       if (input.headers.origin !== origin) throw problem(403, '请从本机工作台提交。');
+      const packageUpload = /^\/api\/engines\/(aivis|voicevox|nemo|kokoro)\/import$/.exec(url.pathname);
+      if (packageUpload) {
+        if (input.headers['content-type'] !== 'application/octet-stream')
+          throw problem(415, '请选择下载完成的官方原包。');
+        const length = Number(input.headers['content-length']);
+        if (!Number.isSafeInteger(length) || length < 1) throw problem(411, '无法读取安装包大小。');
+        try {
+          const engine = await manager.importPackage(packageUpload[1], input, length, signal);
+          return Response.json({engine}, {status:202});
+        } catch (error) {
+          input.resume();
+          throw problem(error.status || 409, error.message || '安装包导入失败。');
+        }
+      }
       if (!/^application\/json(?:;|$)/i.test(input.headers['content-type'] || '')) throw problem(415, '请求格式无效。');
       body = await readBody(input);
     }
@@ -217,8 +231,9 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
       output.end(JSON.stringify({error:error.status ? error.message : '本机服务暂时不可用。'}));
     }
   });
-  // A stalled browser upload must not reserve a connection indefinitely.
-  server.requestTimeout = 30000;
+  // Official engine archives can be nearly 2 GB on slower local drives.
+  server.requestTimeout = 15 * 60_000;
+  server.setTimeout(90_000, socket => socket.destroy());
   server.headersTimeout = 15000;
   await new Promise((resolve, reject) => {
     server.once('error', reject);

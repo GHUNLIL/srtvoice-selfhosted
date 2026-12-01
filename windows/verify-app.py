@@ -1,8 +1,7 @@
 """Run the installed desktop backend with a clean user directory and do a real batch."""
 import io
 import json
-import os
-import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -12,7 +11,7 @@ import wave
 import zipfile
 from http.cookiejar import CookieJar
 from pathlib import Path
-from urllib import request
+from urllib import error, request
 from urllib.parse import urlsplit
 
 app = Path(sys.argv[1]).resolve()
@@ -63,7 +62,24 @@ with tempfile.TemporaryDirectory() as directory:
         entries = call("/api/engines")["engines"]
         assert all(e["status"] == "missing" for e in entries)
         assert not list(Path(directory).rglob("*.exe"))
-        call("/api/engines/nemo/install", {"accepted": True})
+        nemo = next(item for item in entries if item["id"] == "nemo")
+        endpoint = origin + "/api/engines/nemo/import"
+        headers = {"Origin":origin, "Content-Type":"application/octet-stream"}
+        try:
+            session.open(request.Request(endpoint, data=b"wrong package", headers=headers), timeout=5)
+        except error.HTTPError as exc:
+            assert exc.code in (400, 422), exc.code
+        else:
+            raise AssertionError("Incorrect engine package size was accepted")
+        # Download outside the app, then import the original file as the offline UI does.
+        with tempfile.TemporaryFile() as bundle:
+            with request.urlopen(nemo["downloadUrl"], timeout=60) as upstream:
+                shutil.copyfileobj(upstream, bundle)
+            assert bundle.tell() == nemo["downloadBytes"]
+            headers["Content-Length"] = str(bundle.tell())
+            bundle.seek(0)
+            with session.open(request.Request(endpoint, data=bundle, headers=headers), timeout=240) as response:
+                assert response.status == 202
 
         def engine_ready():
             states = {e["id"]: e for e in call("/api/engines")["engines"]}
@@ -101,6 +117,6 @@ with tempfile.TemporaryDirectory() as directory:
         with wave.open(io.BytesIO(direct)) as audio:
             assert audio.getframerate() == 22050 and audio.getnframes() == 3 * 22050
             assert any(audio.readframes(audio.getnframes()))
-        print("Installed desktop: no automatic engine download, 5 real WAVs, restart persistence, ZIP and exact timing passed")
+        print("Installed desktop: offline engine import, 5 real WAVs, restart persistence, ZIP and exact timing passed")
     finally:
         stop(gui)

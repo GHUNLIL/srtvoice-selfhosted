@@ -1,15 +1,53 @@
 <details id="enginesPanel">
   <summary>本机配音引擎</summary>
-  <p>选择一个引擎下载到这台电脑。已打开的本机引擎也可以直接使用。</p>
+  <p>选择所需引擎下载。也可以用浏览器下载安装包，再导入这台电脑。</p>
   <div id="enginesList"></div>
   <p id="enginesMessage" role="status"></p>
 </details>
+<template id="engineRow">
+  <div class="engine-row">
+    <div class="engine-info">
+      <strong></strong><small class="engine-status"></small>
+      <progress hidden></progress>
+      <small class="engine-detail"></small>
+    </div>
+    <div class="engine-actions">
+      <button type="button" class="engine-action" hidden></button>
+      <span class="engine-offline" hidden>
+        <a target="_blank" rel="noopener noreferrer">浏览器下载</a>
+        <button type="button" data-action="import">导入安装包</button>
+        <input type="file" accept=".001,.7z,.zip" hidden>
+      </span>
+    </div>
+  </div>
+</template>
+<dialog id="downloadConfirm" aria-labelledby="downloadTitle" aria-describedby="downloadDescription">
+  <form method="dialog">
+    <h2 id="downloadTitle"></h2>
+    <p id="downloadDescription"></p>
+    <div class="download-actions">
+      <button id="cancelDownload" value="cancel" autofocus>取消</button>
+      <button id="confirmDownload" value="accept">确认下载</button>
+    </div>
+  </form>
+</dialog>
 <style>
 #enginesPanel {margin-top: 18px; border: 1px solid #aaa; padding: 8px 12px}
 #enginesPanel summary {font-weight: 650}
 #enginesPanel p {font-size: 13px; margin-top: 6px}
-.engine-row {display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #ddd; padding: 9px 0}
+#enginesMessage:empty {display: none}
+.engine-row {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-top: 1px solid #ddd; padding: 10px 0}
 .engine-row:first-child {margin-top: 8px}
+.engine-info {flex: 1 1 210px; min-width: 0; overflow-wrap: anywhere}
 .engine-row strong, .engine-row small {display: block}
-.engine-row button {min-height: 34px; flex-shrink: 0}
+.engine-row progress {display: block; width: min(100%, 260px); height: 8px; margin-top: 5px}
+.engine-actions, .engine-offline, .download-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px}
+.engine-actions {font-size: 13px}
+.engine-row button {min-height: 34px}
+.engine-offline button {padding-inline: 0; border: 0; text-decoration: underline; text-underline-offset: .22em}
+#downloadConfirm {width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid #222; color: inherit}
+#downloadConfirm::backdrop {background: rgb(0 0 0 / .32)}
+#downloadConfirm h2 {margin-bottom: 8px}
+.download-actions {justify-content: end; margin-top: 20px}
+#confirmDownload {background: #161616; color: #fff}
 </style>

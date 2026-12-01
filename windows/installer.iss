@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId={{6A22E3B7-348A-48A9-B160-9087A6EC5032}
 AppName=SRT Voice Studio
-AppVersion=1.0.0
+AppVersion=1.0.1
 AppPublisher=SRT Voice Studio
 DefaultDirName={localappdata}\Programs\SRTVoiceStudio
 DefaultGroupName=SRT Voice Studio

@@ -4,7 +4,7 @@
 
 ## Windows 桌面版
 
-工作室可以在每台 Windows 10/11 x64 电脑上安装自己的工作台。打开程序，在「引擎管理」中点击所需引擎的下载按钮。引擎就绪后，选中人物和风格，导入一批 SRT，点击「开始配音」。[下载 Windows 安装包](https://github.com/GHUNLIL/srtvoice-selfhosted/releases/download/v1.0.0-windows/SRTVoiceStudio-Setup-x64.exe)
+工作室可以在每台 Windows 10/11 x64 电脑上安装自己的工作台。打开程序，在「引擎管理」中点击所需引擎的下载按钮。引擎就绪后，选中人物和风格，导入一批 SRT，点击「开始配音」。[下载 Windows 安装包](https://github.com/GHUNLIL/srtvoice-selfhosted/releases/latest/download/SRTVoiceStudio-Setup-x64.exe)
 
 字幕、队列和生成的音频保存在当前 Windows 用户的电脑上。每台电脑最多同时处理 3 个文件。退出时会保存队列，下次启动会重新处理先前未完成的文件。可以逐个试听、导出 WAV，或将已完成的文件一起导出为 ZIP。引擎和新音色首次下载需要联网。此版在 CPU 上运行。
 

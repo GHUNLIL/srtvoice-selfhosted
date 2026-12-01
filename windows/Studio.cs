@@ -42,6 +42,7 @@ internal static class Studio {
 internal sealed class MainWindow : Form {
     private readonly string folder = AppDomain.CurrentDomain.BaseDirectory;
     private readonly bool selfTest;
+    private string selfTestData;
     private readonly Label status = new Label();
     private Process engine;
     private bool closing;
@@ -82,9 +83,55 @@ internal sealed class MainWindow : Form {
         return address.Scheme == localOrigin.Scheme && address.Host == localOrigin.Host && address.Port == localOrigin.Port;
     }
 
+    private async Task ClickVisible(string selector) {
+        string quoted = new JavaScriptSerializer().Serialize(selector);
+        string script = "(() => {const b=document.querySelector(" + quoted + ");" +
+                        "if(!b || b.disabled || !b.getClientRects().length) return false; b.click(); return true;})()";
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.Elapsed < TimeSpan.FromSeconds(30)) {
+            if (await browser.ExecuteScriptAsync(script) == "true") return;
+            await Task.Delay(150);
+        }
+        throw new Exception("Desktop control unavailable: " + selector);
+    }
+
+    private async Task CheckEngineDownload() {
+        const string row = ".engine-row[data-engine-id=nemo]";
+        const string install = row + "[data-status=missing] button[data-action=install]";
+        await ClickVisible("a[href='#enginesPanel']");
+        await ClickVisible(install);
+        await ClickVisible("#downloadConfirm[open] #cancelDownload");
+        if (await browser.ExecuteScriptAsync("!!document.querySelector('#downloadConfirm[open]')") != "false")
+            throw new Exception("Cancel did not close the download confirmation.");
+        await ClickVisible(install);
+        await ClickVisible("#downloadConfirm[open] #confirmDownload");
+
+        var json = new JavaScriptSerializer();
+        var elapsed = Stopwatch.StartNew();
+        string previous = null;
+        bool sawTransfer = false;
+        while (elapsed.Elapsed < TimeSpan.FromMinutes(8)) {
+            string phase = json.Deserialize<string>(await browser.ExecuteScriptAsync(
+                "document.querySelector('" + row + "')?.dataset.status || ''"));
+            if (phase != previous) Console.Error.WriteLine("Nemo UI: " + phase);
+            previous = phase;
+            if (phase == "downloading" || phase == "extracting") sawTransfer = true;
+            if (phase == "error") throw new Exception(await browser.ExecuteScriptAsync(
+                "document.querySelector('" + row + "').innerText"));
+            if (phase == "running" && sawTransfer) return;
+            await Task.Delay(200);
+        }
+        throw new Exception("Nemo UI timed out at " + previous + ". " +
+            await browser.ExecuteScriptAsync("document.getElementById('enginesMessage').textContent"));
+    }
+
     private async Task Start() {
         try {
             var start = new ProcessStartInfo(Path.Combine(folder,"runtime","node.exe"), "windows/app.mjs --stdio");
+            if (selfTest) {
+                selfTestData = Path.Combine(Path.GetTempPath(), "SRTVoice-test-" + Guid.NewGuid().ToString("N"));
+                start.Arguments += " --data-dir \"" + selfTestData + "\"";
+            }
             start.WorkingDirectory = folder;
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
@@ -111,11 +158,16 @@ internal sealed class MainWindow : Form {
                         Process.Start(new ProcessStartInfo(target.AbsoluteUri){UseShellExecute=true});
                 };
                 if (selfTest) {
+                    bool testing = false;
                     browser.CoreWebView2.NavigationCompleted += async (s,e) => {
+                        if (testing) return;
+                        testing = true;
                         try {
-                            var title = await browser.ExecuteScriptAsync("document.getElementById('srtFiles') && document.getElementById('enginesPanel') ? 'ready' : 'loading'");
-                            if (title == "\"ready\"") { ExitCode = 0; Close(); }
-                        } catch { ExitCode = 3; Close(); }
+                            if (!e.IsSuccess) throw new Exception("Desktop navigation failed: " + e.WebErrorStatus);
+                            await CheckEngineDownload();
+                            ExitCode = 0;
+                        } catch (Exception error) { Console.Error.WriteLine(error); ExitCode = 3; }
+                        Close();
                     };
                 }
                 browser.BringToFront();
@@ -138,7 +190,8 @@ internal sealed class MainWindow : Form {
         } catch (Exception error) {
             if (closing) return;
             ExitCode = 1;
-            if (!selfTest) MessageBox.Show(this,error.Message,Studio.Title,MessageBoxButtons.OK,MessageBoxIcon.Error);
+            if (selfTest) Console.Error.WriteLine(error);
+            else MessageBox.Show(this,error.Message,Studio.Title,MessageBoxButtons.OK,MessageBoxIcon.Error);
             Close();
         }
     }
@@ -155,6 +208,15 @@ internal sealed class MainWindow : Form {
                 await Task.Run(() => engine.WaitForExit());
             }
         } catch (InvalidOperationException) {} catch (IOException) {}
-        finally { engine.Dispose(); engine = null; Close(); }
+        finally {
+            engine.Dispose();
+            engine = null;
+            if (selfTestData != null && Directory.Exists(selfTestData)) {
+                try { Directory.Delete(selfTestData, true); }
+                catch (IOException error) { Console.Error.WriteLine(error.Message); }
+                catch (UnauthorizedAccessException error) { Console.Error.WriteLine(error.Message); }
+            }
+            Close();
+        }
     }
 }

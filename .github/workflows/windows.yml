@@ -10,19 +10,31 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Build desktop application and per-user installer
         run: ./windows/build.ps1
-      - name: Install on Windows and open the native window
+      - name: Test download interruption and retry with the bundled Windows runtime
+        run: ./dist-windows/app/runtime/node.exe --test windows/download.test.mjs
+      - name: Install on Windows and download Nemo through the engine manager
         shell: pwsh
         run: |
           $install = Join-Path $env:RUNNER_TEMP 'SRTVoice Installed'
           $exe = (Resolve-Path dist-windows/SRTVoiceStudio-Setup-x64.exe).Path
           $setup = Start-Process $exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$install`"" -PassThru -Wait
           if ($setup.ExitCode -ne 0) { throw "Installation failed $($setup.ExitCode)" }
-          $window = Start-Process "$install/SRTVoiceStudio.exe" -ArgumentList '--self-test' -PassThru
-          if (!$window.WaitForExit(75000)) { $window.Kill(); throw 'Desktop UI timed out' }
+          $log = Join-Path $env:RUNNER_TEMP 'srtvoice-ui-test.log'
+          $window = Start-Process "$install/SRTVoiceStudio.exe" -ArgumentList '--self-test' -RedirectStandardError $log -PassThru
+          if (!$window.WaitForExit(600000)) {
+            taskkill.exe /PID $window.Id /T /F
+            Get-Content $log
+            throw 'Desktop UI timed out'
+          }
+          Get-Content $log
           if ($window.ExitCode -ne 0) { throw "Desktop UI failed $($window.ExitCode)" }
+      - name: Import the official engine package and synthesize a batch of subtitles
+        shell: pwsh
+        run: |
+          $install = Join-Path $env:RUNNER_TEMP 'SRTVoice Installed'
           python windows/verify-app.py "$install"
           if ($LASTEXITCODE -ne 0) { throw 'Installed app failed batch test' }
-          Get-FileHash -Algorithm SHA256 $exe
+          Get-FileHash -Algorithm SHA256 dist-windows/SRTVoiceStudio-Setup-x64.exe
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: windows-desktop-installer
