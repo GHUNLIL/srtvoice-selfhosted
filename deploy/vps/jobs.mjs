@@ -13,15 +13,15 @@ const slots = 3;
 const finished = "('done','failed','cancelled')";
 const fields = 'id,filename,status,progress,error,created,settings';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-function settingsFor(input) {
-  if (
-    !input ||
-    !['voicevox', 'nemo', 'aivis', 'kokoro'].includes(input.engine) ||
-    !Number.isSafeInteger(input.style) ||
-    input.style < 0
-  )
-    problem(400, '音色无效。');
-  const result = { engine: input.engine, style: input.style };
+function settingsFor(input, env) {
+  let result;
+  if (input?.engine === 'voicestudio' && env.voiceStudio) {
+    result = env.voiceStudio.settings(input);
+  } else {
+    if (!input || !['voicevox', 'nemo', 'aivis', 'kokoro'].includes(input.engine) ||
+        !Number.isSafeInteger(input.style) || input.style < 0) problem(400, '音色无效。');
+    result = { engine: input.engine, style: input.style };
+  }
   for (const [key, min, max] of [
     ['rate', -50, 100],
     ['pitch', -50, 50],
@@ -93,7 +93,10 @@ function renderInWorker(row, target, signal, env, onProgress) {
         return;
       }
       try {
-        const response = await characterSpeech(speechEnv, { ...settings, text: msg.text }, signal);
+        const params = { ...settings, text: msg.text };
+        const response = settings.engine === 'voicestudio' && env.voiceStudio
+          ? await env.voiceStudio.synthesize(params, signal)
+          : await characterSpeech(speechEnv, params, signal);
         const wave = await response.arrayBuffer();
         if (!signal.aborted) thread.postMessage({ wave }, [wave]);
       } catch (e) {
@@ -243,7 +246,7 @@ export async function createJobs({ db, env, directory, render = renderInWorker }
           body.clientId,
         ).first();
         if (existing) return json({ job: view(existing) });
-        const settings = settingsFor(body.settings);
+        const settings = settingsFor(body.settings, env);
         try {
           parseSrt(body.srt);
         } catch (e) {

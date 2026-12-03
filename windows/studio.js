@@ -195,3 +195,192 @@ async function desktopVoiceAction(button, action) {
   } catch (error) { notice(error.message); }
   finally { updateActionButtons(); }
 }
+
+(() => {
+  const panel = byId('vsFields');
+  const connection = byId('vsConnection');
+  const catalog = byId('vsCatalog');
+  const port = byId('vsPort');
+  const key = byId('vsKey');
+  const clearKey = byId('vsClearKey');
+  const status = byId('vsStatus');
+  const model = byId('vsModel');
+  const profile = byId('vsProfile');
+  const language = byId('vsLanguage');
+  const referenceLanguage = byId('vsReferenceLanguage');
+  const profileForm = byId('vsProfileForm');
+  const reference = byId('vsReference');
+  const instructions = byId('vsInstructions');
+  const languageNames = new Intl.DisplayNames(['zh-CN'], {type:'language'});
+  const samples = {
+    ja:'窓の向こうに、海が見えます。', zh:'推开窗，就能看见远处的大海。',
+    en:'Open the window and you can see the sea.', ko:'창문을 열면 바다가 보입니다.',
+    de:'Vom Fenster aus kann man das Meer sehen.', fr:'De la fenêtre, on aperçoit la mer.',
+    es:'Desde la ventana se ve el mar.', id:'Laut terlihat dari jendela.',
+    it:'Dalla finestra si vede il mare.', th:'มองเห็นทะเลจากหน้าต่าง',
+    pt:'Da janela, dá para ver o mar.', ru:'Из окна видно море.',
+    ms:'Laut dapat dilihat dari tingkap.', vi:'Từ cửa sổ có thể nhìn thấy biển.',
+    ar:'يمكن رؤية البحر من النافذة.', my:'ပြတင်းပေါက်ကနေ ပင်လယ်ကို မြင်ရတယ်။',
+    da:'Fra vinduet kan man se havet.', nl:'Vanuit het raam zie je de zee.',
+    fi:'Ikkunasta näkyy meri.', el:'Από το παράθυρο φαίνεται η θάλασσα.',
+    he:'מהחלון אפשר לראות את הים.', hi:'खिड़की से समुद्र दिखाई देता है।',
+    km:'ពីបង្អួចអាចមើលឃើញសមុទ្រ។', lo:'ແນມອອກໄປທາງປ່ອງຢ້ຽມເຫັນທະເລ.',
+    no:'Fra vinduet kan man se havet.', pl:'Z okna widać morze.',
+    sw:'Bahari inaonekana kupitia dirishani.', sv:'Från fönstret ser man havet.',
+    tl:'Mula sa bintana ay makikita ang dagat.', fil:'Mula sa bintana ay makikita ang dagat.',
+    tr:'Pencereden denizi görebilirsiniz.', uk:'З вікна видно море.'
+  };
+  let models = [];
+  let busy = false;
+
+  function current() {
+    if (busy || catalog.hidden || !model.value || !profile.value || !language.value) return;
+    const name = [model.selectedOptions[0].text, profile.selectedOptions[0].text, language.selectedOptions[0].text].join(' · ');
+    return {
+      engine:'voicestudio', name, example:samples[language.value],
+      settings:{model:model.value, profile:profile.value, language:language.value,
+        ...(model.value === 'voxcpm2' && instructions.value.trim() ? {instructions:instructions.value.trim()} : {})}
+    };
+  }
+  desktopPicker = {id:'voicestudio', name:'VoiceStudio', panel, current};
+  byId('presetVoiceFields').after(panel);
+  if (![...engineFilter.options].some(option => option.value === desktopPicker.id)) {
+    engineFilter.add(new Option(desktopPicker.name, desktopPicker.id));
+    engineFilter.options[0].text = '全部预设引擎';
+  }
+  engineFilter.disabled = false;
+
+  function selectStudio() {
+    engineFilter.value = desktopPicker.id;
+    filterVoices();
+  }
+  byId('chooseVoiceStudio').onclick = () => {
+    selectStudio();
+    panel.scrollIntoView({block:'center'});
+    (catalog.hidden ? port : model).focus({preventScroll:true});
+  };
+
+  function fill(select, options, preferred, empty) {
+    select.replaceChildren(...(options.length ? options : [new Option(empty, '')]));
+    if (options.some(option => option.value === preferred)) select.value = preferred;
+    select.disabled = !options.length;
+  }
+  function languagesFor(select, codes, preferred) {
+    const ordered = [...new Set(['ja', 'zh', 'en', ...codes])].filter(code => codes.includes(code));
+    fill(select, ordered.map(code => new Option(languageNames.of(code), code)), preferred || 'ja', '暂无可用语言');
+  }
+  function updateLanguages() {
+    const selected = models.find(item => item.id === model.value);
+    languagesFor(language, selected?.languages || [], language.value);
+    byId('vsStyle').hidden = model.value !== 'voxcpm2';
+  }
+  model.onchange = () => { updateLanguages(); showSelectedVoice(); };
+  profile.onchange = language.onchange = showSelectedVoice;
+  instructions.oninput = resetSample;
+
+  function showConfig(data) {
+    port.value = data.port;
+    clearKey.checked = false;
+    key.value = '';
+    key.disabled = false;
+    key.placeholder = data.hasApiKey ? '已保存，留空沿用' : '本机默认可留空';
+    byId('vsClearKeyLabel').hidden = !data.hasApiKey;
+  }
+  clearKey.onchange = () => {
+    key.disabled = clearKey.checked;
+    if (clearKey.checked) key.value = '';
+  };
+
+  function showCatalog(data, preferredProfile) {
+    models = data.models;
+    fill(model, models.map(item => new Option(item.name, item.id)), model.value, '请先在 VoiceStudio 安装模型');
+    fill(profile, data.profiles.map(item => new Option(item.name, item.id)), preferredProfile || profile.value, '请添加参考声音');
+    updateLanguages();
+    languagesFor(referenceLanguage, Object.keys(samples).filter(code => code !== 'fil'), referenceLanguage.value);
+    catalog.hidden = false;
+    connection.open = false;
+    byId('vsNewProfile').open = !data.profiles.length;
+    const notes = ['已连接 VoiceStudio。'];
+    if (!models.length) notes.push('请在 VoiceStudio 的模型目录安装引擎，然后刷新。');
+    if (!data.profiles.length) notes.push('添加参考录音后即可使用这个声音。');
+    status.textContent = notes.join('');
+  }
+
+  async function api(path, init) {
+    const response = await fetch('/api/voicestudio' + path, {cache:'no-store', ...init});
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || '操作失败，请重试。');
+    return data;
+  }
+
+  async function perform(message, operation, connectionRequest = false) {
+    if (busy) return;
+    busy = true;
+    status.textContent = message;
+    const buttons = [byId('vsConnect'), byId('vsLaunch'), byId('vsRefresh'), byId('vsSaveProfile')];
+    for (const button of buttons) button.disabled = true;
+    updateActionButtons();
+    try { await operation(); }
+    catch (error) {
+      if (connectionRequest) {
+        catalog.hidden = true;
+        connection.open = true;
+      }
+      status.textContent = error instanceof TypeError ? '无法连接本机工作台。请重新打开程序。' : error.message;
+    } finally {
+      busy = false;
+      for (const button of buttons) button.disabled = false;
+      if (engineFilter.value === desktopPicker.id) showSelectedVoice();
+    }
+  }
+  byId('vsLaunch').onclick = () => perform('正在打开 VoiceStudio…', async () => {
+    const data = await api('/launch', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    status.textContent = data.message;
+  });
+  byId('vsConnectForm').onsubmit = event => {
+    event.preventDefault();
+    void perform('正在连接 VoiceStudio…', async () => {
+      const settings = {port:Number(port.value)};
+      if (key.value || clearKey.checked) settings.apiKey = key.value;
+      const data = await api('', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(settings)});
+      showConfig(data);
+      showCatalog(data);
+    }, true);
+  };
+  byId('vsRefresh').onclick = () => perform('正在读取模型与音色…', async () => {
+    showCatalog(await api('/catalog'));
+  }, true);
+
+  reference.onchange = () => {
+    if (reference.files[0] && !byId('vsProfileName').value.trim()) {
+      byId('vsProfileName').value = reference.files[0].name.replace(/\.wav$/i, '');
+    }
+  };
+  profileForm.onsubmit = event => {
+    event.preventDefault();
+    const file = reference.files[0];
+    if (!file || file.size > 20 * 1024 * 1024 || !file.size) {
+      status.textContent = '请选择 20 MiB 以内的 WAV 录音。';
+      return;
+    }
+    void perform('正在保存参考声音…', async () => {
+      const data = await api('/profiles', {method:'POST', body:new FormData(profileForm)});
+      // The profile is already saved. Avoid a duplicate upload if refreshing the catalogue fails.
+      profileForm.reset();
+      byId('vsNewProfile').open = false;
+      const saved = data.profile;
+      profile.add(new Option(saved.name, saved.id));
+      profile.value = saved.id;
+      profile.disabled = false;
+      status.textContent = '参考声音已保存。';
+      const refreshed = await api('/catalog');
+      showCatalog(refreshed, saved.id);
+    });
+  };
+  void perform('正在读取连接设置…', async () => {
+    const config = await api('');
+    showConfig(config);
+    if (config.enabled) showCatalog(await api('/catalog'));
+    else status.textContent = '请连接已打开的 VoiceStudio。';
+  }, true);
+})();

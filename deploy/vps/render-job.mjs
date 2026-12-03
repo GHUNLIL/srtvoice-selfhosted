@@ -253,6 +253,43 @@ function* fitBlocks(source, length) {
   }
 }
 
+function waveHeader(length) {
+  const head = Buffer.alloc(44);
+  head.write('RIFF');
+  head.writeUInt32LE(36 + length * 2, 4);
+  head.write('WAVEfmt ', 8);
+  head.writeUInt32LE(16, 16);
+  head.writeUInt16LE(1, 20);
+  head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(SAMPLE_RATE, 24);
+  head.writeUInt32LE(SAMPLE_RATE * 2, 28);
+  head.writeUInt16LE(2, 32);
+  head.writeUInt16LE(16, 34);
+  head.write('data', 36);
+  head.writeUInt32LE(length * 2, 40);
+  return head;
+}
+
+// VoiceStudio's clone engines do not implement the OpenAI speed parameter.
+// Apply the same pitch-preserving stretch used for subtitle timing.
+export function adjustVoiceStudioRate(buffer, percent) {
+  const pcm = decodeWave(buffer);
+  if (!percent) return buffer;
+  const length = Math.max(1, Math.round(pcm.length / (1 + percent / 100)));
+  const output = Buffer.allocUnsafe(44 + length * 2);
+  waveHeader(length).copy(output);
+  let offset = 44;
+  for (const block of fitBlocks(pcm, length)) {
+    if (littleEndian) {
+      const bytes = Buffer.from(block.buffer, block.byteOffset, block.byteLength);
+      offset += bytes.copy(output, offset);
+    } else {
+      for (const sample of block) offset = output.writeInt16LE(sample, offset);
+    }
+  }
+  return output;
+}
+
 async function writeAll(file, bytes, position) {
   let offset = 0;
   while (offset < bytes.length) {
@@ -358,19 +395,7 @@ export async function renderJob({ srt, settings, target, speak, onProgress }) {
         onProgress(progress);
       }
     }
-    const head = Buffer.alloc(44);
-    head.write('RIFF');
-    head.writeUInt32LE(36 + length * 2, 4);
-    head.write('WAVEfmt ', 8);
-    head.writeUInt32LE(16, 16);
-    head.writeUInt16LE(1, 20);
-    head.writeUInt16LE(1, 22);
-    head.writeUInt32LE(SAMPLE_RATE, 24);
-    head.writeUInt32LE(SAMPLE_RATE * 2, 28);
-    head.writeUInt16LE(2, 32);
-    head.writeUInt16LE(16, 34);
-    head.write('data', 36);
-    head.writeUInt32LE(length * 2, 40);
+    const head = waveHeader(length);
     await file.truncate(44 + length * 2);
     await writeAll(file, head, 0);
     await file.sync();

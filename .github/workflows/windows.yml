@@ -12,6 +12,8 @@ jobs:
         run: ./windows/build.ps1
       - name: Test download interruption and retry with the bundled Windows runtime
         run: ./dist-windows/app/runtime/node.exe --test windows/download.test.mjs
+      - name: Test VoiceStudio adapter, preview and subtitle queue on Windows
+        run: ./dist-windows/app/runtime/node.exe --test windows/voicestudio.test.mjs windows/voicestudio-app.test.mjs
       - name: Install on Windows and download Nemo through the engine manager
         shell: pwsh
         run: |

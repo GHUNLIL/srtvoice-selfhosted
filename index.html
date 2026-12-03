@@ -15,11 +15,13 @@
     <div><label for="genderFilter">声线</label><select id="genderFilter" disabled><option value="">全部声线</option><option>男声</option><option>女声</option><option>未标注</option></select></div>
     <div><label for="engineFilter">配音引擎</label><select id="engineFilter" disabled><option value="">全部引擎</option></select></div>
   </div>
+  <div id="presetVoiceFields">
   <label for="voiceSearch">搜索音色</label><input type="search" id="voiceSearch" placeholder="输入角色或风格名称" autocomplete="off" disabled>
   <label for="voiceSelect">日语音色 <small id="voiceCount" role="status"></small></label>
   <select id="voiceSelect" disabled><option value="">正在载入…</option></select>
   <div class="catalog-state"><span id="catalogNote" role="status"></span><button id="retryCatalog" type="button" hidden>重新加载</button></div>
   <details id="characterCredit" hidden><summary>署名与使用条件</summary><div id="voiceTerms"></div></details>
+  </div>
 </section>
 <section aria-labelledby="settings">
   <h2 id="settings">输出设置</h2>

@@ -11,6 +11,7 @@ import { createModelCache } from '../deploy/vps/aivis-cache.mjs';
 import { cloudCatalog } from '../deploy/vps/cloud-catalog.mjs';
 import { createAivisQueue } from '../deploy/vps/aivis-memory.mjs';
 import { createJobs } from '../deploy/vps/jobs.mjs';
+import { desktopVoiceStudio } from './voicestudio-routes.mjs';
 import { characterSpeech, characterVoices } from '../worker/character.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -35,8 +36,7 @@ async function studioPage() {
     .replace('</body>', () => '<script>' + script + '</script></body>');
 }
 
-async function readBody(input) {
-  const limit = input.url === '/api/jobs' ? 4 * 1024 * 1024 : 64 * 1024;
+async function readBody(input, limit = input.url === '/api/jobs' ? 4 * 1024 * 1024 : 64 * 1024) {
   const chunks = [];
   let bytes = 0;
   if (Number(input.headers['content-length']) > limit) throw problem(413, '提交的数据超过大小限制。');
@@ -58,7 +58,9 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
   }
   const db = openDatabase(join(directory, 'studio.sqlite'));
   db.prepare('CREATE TABLE IF NOT EXISTS model_downloads (uuid TEXT PRIMARY KEY, revision TEXT NOT NULL)').run();
+  const voiceStudio = desktopVoiceStudio(db);
   const env = {
+    voiceStudio,
     voicevoxVersions: JSON.parse(await readFile(join(root, 'deploy/vps/voicevox-versions.json'), 'utf8'))
   };
   const manifest = JSON.parse(await readFile(join(root, 'deploy/vps/aivis-models.json'), 'utf8'));
@@ -114,6 +116,7 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
   }
   env.prepareJob = async (id, signal) => {
     signal.throwIfAborted();
+    if (id === 'voicestudio') return;
     await updateEndpoint(await manager.ensure(id));
     if (id === 'aivis') await cachePromise;
     signal.throwIfAborted();
@@ -155,6 +158,12 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
     let body;
     if (method === 'POST') {
       if (input.headers.origin !== origin) throw problem(403, '请从本机工作台提交。');
+      if (url.pathname === '/api/voicestudio/profiles') {
+        if (!/^multipart\/form-data\s*;/i.test(input.headers['content-type'] || '')) throw problem(415, '请选择参考声音 WAV 文件。');
+        const bytes = await readBody(input, 20 * 1024 * 1024 + 64 * 1024);
+        const upload = new Request(url, {method, headers:input.headers, body:bytes, signal});
+        return voiceStudio.importProfile(upload, signal);
+      }
       const packageUpload = /^\/api\/engines\/(aivis|voicevox|nemo|kokoro)\/import$/.exec(url.pathname);
       if (packageUpload) {
         if (input.headers['content-type'] !== 'application/octet-stream')
@@ -174,6 +183,9 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
     }
     const request = new Request(url, {method, body, headers:input.headers, signal});
     const path = url.pathname;
+    if (path === '/api/voicestudio' || path === '/api/voicestudio/catalog' || path === '/api/voicestudio/launch') {
+      return voiceStudio.connection(request, signal);
+    }
     if (path === '/' && method === 'GET') return new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8'}});
     if (path === '/api/models/aivis' && method === 'GET') {
       return Response.json(await modelState(Number(url.searchParams.get('style')), signal));
@@ -207,6 +219,11 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
     if (path === '/api/character-tts' && method === 'POST') {
       let data;
       try { data = await request.json(); } catch { throw problem(400, '请输入有效的试听参数。'); }
+      if (data?.engine === 'voicestudio') {
+        // A cold model download or CPU inference can take several minutes.
+        input.socket.setTimeout(0);
+        return voiceStudio.synthesize({...data, ...voiceStudio.settings(data)}, signal);
+      }
       if (!ids.has(data?.engine)) throw problem(400, '未知配音引擎。');
       await env.prepareJob(data.engine, signal);
       return characterSpeech(env, data, signal);

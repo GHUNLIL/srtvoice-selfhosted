@@ -187,9 +187,9 @@ function currentSettings() {
   if (!voice) throw new Error('请先选择音色。');
   const mode = byId('speedModeSelect').value;
   return {
-    engine: voice.engine, style: voice.style.id,
-    voiceVersion: voice.character.version, voiceLabel: voice.name,
-    voiceTerms: selectedTerms(voice.character, voice.style),
+    engine: voice.engine, voiceLabel: voice.name,
+    ...(voice.settings || {style: voice.style.id, voiceVersion: voice.character.version,
+      voiceTerms: selectedTerms(voice.character, voice.style)}),
     natural: mode === 'natural', stretch: mode === '加速和减速', smart: mode === 'smart',
     rate: Number(byId('rateSlider').value), pitch: Number(byId('pitchSlider').value),
     volume: Number(byId('volumeSlider').value)

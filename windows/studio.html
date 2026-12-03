@@ -2,8 +2,48 @@
   <summary>本机配音引擎</summary>
   <p>选择所需引擎下载。也可以用浏览器下载安装包，再导入这台电脑。</p>
   <div id="enginesList"></div>
+  <div class="engine-row"><strong>VoiceStudio</strong><button type="button" id="chooseVoiceStudio">连接与音色</button></div>
   <p id="enginesMessage" role="status"></p>
 </details>
+<div id="vsFields" hidden>
+  <details id="vsConnection" open>
+    <summary>连接本机 VoiceStudio</summary>
+    <p>在 VoiceStudio 的「模型目录」安装 VoxCPM2 或 Confucius4-TTS。首次合成时 VoiceStudio 会下载模型权重。</p>
+    <div class="vs-launch"><button id="vsLaunch" type="button">打开本机 VoiceStudio</button><a href="https://github.com/debpalash/VoiceStudio/releases/latest" target="_blank" rel="noopener noreferrer">下载 VoiceStudio</a></div>
+    <form id="vsConnectForm">
+      <div class="voice-filters">
+        <div><label for="vsPort">本机端口</label><input id="vsPort" type="number" value="3900" min="1" max="65535" required></div>
+        <div><label for="vsKey">API 密钥 <small>选填</small></label><input id="vsKey" type="password" autocomplete="off"></div>
+      </div>
+      <label id="vsClearKeyLabel" class="check" hidden><input type="checkbox" id="vsClearKey">清除已保存的密钥</label>
+      <button id="vsConnect" type="submit">连接并保存</button>
+    </form>
+  </details>
+  <p id="vsStatus" role="status"></p>
+  <div id="vsCatalog" hidden>
+    <div class="voice-filters">
+      <div><label for="vsModel">配音模型</label><select id="vsModel"></select></div>
+      <div><label for="vsLanguage">字幕语言</label><select id="vsLanguage"></select></div>
+    </div>
+    <label for="vsProfile">参考音色</label><select id="vsProfile"></select>
+    <div id="vsStyle" hidden><label for="vsInstructions">朗读风格 <small>选填</small></label><input id="vsInstructions" type="text" maxlength="1000" placeholder="例如：沉稳的中低音，停顿自然，句尾平收"></div>
+    <button type="button" id="vsRefresh">刷新模型与音色</button>
+    <details id="vsNewProfile">
+      <summary>添加参考声音</summary>
+      <form id="vsProfileForm">
+        <label for="vsReference">参考录音 <small>WAV，最多 20 MiB</small></label>
+        <input id="vsReference" name="ref_audio" type="file" accept=".wav,audio/wav,audio/x-wav" required>
+        <div class="voice-filters">
+          <div><label for="vsProfileName">音色名称</label><input id="vsProfileName" name="name" type="text" required></div>
+          <div><label for="vsReferenceLanguage">录音语言</label><select id="vsReferenceLanguage" name="language"></select></div>
+        </div>
+        <label for="vsTranscript">参考录音原文 <small>选填</small></label>
+        <textarea id="vsTranscript" name="ref_text" rows="2"></textarea>
+        <button id="vsSaveProfile" type="submit">保存音色</button>
+      </form>
+    </details>
+  </div>
+</div>
 <template id="engineRow">
   <div class="engine-row">
     <div class="engine-info">
@@ -36,6 +76,14 @@
 #enginesPanel summary {font-weight: 650}
 #enginesPanel p {font-size: 13px; margin-top: 6px}
 #enginesMessage:empty {display: none}
+#vsFields {margin-top: 12px}
+#vsFields input:not([type=checkbox]), #vsFields textarea {width: 100%; font: inherit; padding: 8px; border: 1px solid #999; border-radius: 0}
+#vsFields textarea {resize: vertical}
+#vsFields details, #vsRefresh, #vsConnect, #vsSaveProfile, #vsClearKeyLabel {margin-top: 8px}
+.vs-launch {display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px}
+#vsFields details p, #vsStatus {font-size: 13px; margin-top: 6px}
+#vsStatus {overflow-wrap: anywhere}
+.voice-filters:has(> [hidden]) {grid-template-columns: 1fr}
 .engine-row {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-top: 1px solid #ddd; padding: 10px 0}
 .engine-row:first-child {margin-top: 8px}
 .engine-info {flex: 1 1 210px; min-width: 0; overflow-wrap: anywhere}

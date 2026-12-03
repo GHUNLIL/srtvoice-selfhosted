@@ -20,8 +20,13 @@ function characterParts(text){
 async function onlineSpeech(text,settings,signal){
   const channels=[];
   for(const part of characterParts(text)){
-    const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(settings.engine==='aivis'?300000:90000)]);
+    const timeout = {voicestudio:900000, aivis:300000}[settings.engine] || 90000;
+    const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(timeout)]);
     const body={text:part,rate:settings.rate,engine:settings.engine,style:settings.style};
+    if (settings.engine === 'voicestudio') {
+      Object.assign(body, {model:settings.model, profile:settings.profile, language:settings.language});
+      if (settings.instructions) body.instructions = settings.instructions;
+    }
     const res=await fetch('/api/character-tts',{method:'POST',signal:requestSignal,
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!res.ok){
@@ -45,8 +50,10 @@ const engineFilter = byId('engineFilter');
 let voices = new Map();
 let preferredVoiceKey = '';
 let catalogRequest;
+let desktopPicker;
 
 function selectedVoice() {
+  if (desktopPicker && engineFilter.value === desktopPicker.id) return desktopPicker.current();
   return voices.get(voiceSelect.value);
 }
 
@@ -55,7 +62,8 @@ function selectedTerms(character, style) {
 }
 
 function selectedExample() {
-  return {name:selectedVoice().name, text:'窓を開けると、遠くの丘まで見えます。今日は歩いて出かけましょう。'};
+  const voice = selectedVoice();
+  return {name:voice.name, text:voice.example || '窓を開けると、遠くの丘まで見えます。今日は歩いて出かけましょう。'};
 }
 
 function updateActionButtons() {
@@ -68,8 +76,8 @@ function showSelectedVoice() {
   const voice = selectedVoice();
   const terms = byId('voiceTerms');
   terms.replaceChildren();
-  byId('characterCredit').hidden = !voice;
-  if (voice) renderVoiceTerms(terms,selectedTerms(voice.character,voice.style));
+  byId('characterCredit').hidden = !voice?.character;
+  if (voice?.character) renderVoiceTerms(terms,selectedTerms(voice.character,voice.style));
   updateActionButtons();
   document.dispatchEvent(new Event('voicechange'));
 }
@@ -79,6 +87,13 @@ function normalized(value) {
 }
 
 function filterVoices() {
+  if (desktopPicker) {
+    const external = engineFilter.value === desktopPicker.id;
+    byId('presetVoiceFields').hidden = external;
+    genderFilter.parentElement.hidden = external;
+    desktopPicker.panel.hidden = !external;
+    if (external) { showSelectedVoice(); return; }
+  }
   const previous = voiceSelect.value;
   const query = normalized(voiceSearch.value);
   const words = query ? query.split(/\s+/) : [];
@@ -99,7 +114,7 @@ function filterVoices() {
 
 function showCatalog(engines) {
   const previousEngine = engineFilter.value;
-  const options = [new Option('全部引擎','')];
+  const options = [new Option(desktopPicker ? '全部预设引擎' : '全部引擎','')];
   const entries = [];
   for (const id of ['aivis','voicevox','nemo','kokoro']) {
     const engine = engines.find(item => item.id === id);
@@ -120,10 +135,12 @@ function showCatalog(engines) {
       }
     }
   }
+  if (desktopPicker) options.push(new Option(desktopPicker.name,desktopPicker.id));
   voices = new Map(entries.map(voice => [voice.key,voice]));
   engineFilter.replaceChildren(...options);
   if (options.some(option => option.value === previousEngine)) engineFilter.value = previousEngine;
   for (const control of [engineFilter,genderFilter,voiceSearch]) control.disabled = !entries.length;
+  if (desktopPicker) engineFilter.disabled = false;
   filterVoices();
 }
 

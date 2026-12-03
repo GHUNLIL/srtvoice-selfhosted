@@ -6,7 +6,15 @@
 
 工作室可以在每台 Windows 10/11 x64 电脑上安装自己的工作台。打开程序，在「引擎管理」中点击所需引擎的下载按钮。引擎就绪后，选中人物和风格，导入一批 SRT，点击「开始配音」。[下载 Windows 安装包](https://github.com/GHUNLIL/srtvoice-selfhosted/releases/latest/download/SRTVoiceStudio-Setup-x64.exe)
 
-字幕、队列和生成的音频保存在当前 Windows 用户的电脑上。每台电脑最多同时处理 3 个文件。退出时会保存队列，下次启动会重新处理先前未完成的文件。可以逐个试听、导出 WAV，或将已完成的文件一起导出为 ZIP。引擎和新音色首次下载需要联网。此版在 CPU 上运行。
+字幕、队列和生成的音频保存在当前 Windows 用户的电脑上。每台电脑最多同时处理 3 个文件。退出时会保存队列，下次启动会重新处理先前未完成的文件。可以逐个试听、导出 WAV，或将已完成的文件一起导出为 ZIP。引擎和新音色首次下载需要联网。内置配音引擎在 CPU 上运行。
+
+### 通过 VoiceStudio 模仿参考声音
+
+在同一台 Windows 电脑安装 [VoiceStudio](https://github.com/debpalash/VoiceStudio/releases/latest)，在它的模型目录安装 VoxCPM2 或 Confucius4-TTS。模型运行在 VoiceStudio 选择的设备上。
+
+在字幕工作台的「配音引擎」选择 **VoiceStudio**，打开本机 VoiceStudio，等它启动后点击「连接并保存」。默认端口是 3900，启用了本地 API 鉴权时填写密钥。工作台会记住连接，后续可以直接读取已就绪的模型和声音。
+
+选择已有参考音色，或点「添加参考声音」上传一段清晰的单人 WAV，填写音色名称并保存。选择模型、字幕语言和音色后可直接试听、批量导入 SRT、按时间轴导出 WAV 或 ZIP。VoxCPM2 支持额外填写朗读风格。第一次使用模型可能需要 VoiceStudio 联网获取模型权重，配音期间请保持 VoiceStudio 运行。
 
 ## Docker 一键安装
 

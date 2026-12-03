@@ -35,7 +35,7 @@ Copy-Item "$view/LICENSE.txt" "$licenses/WebView2-LICENSE.txt"
 Copy-Item "$view/NOTICE.txt" "$licenses/WebView2-NOTICE.txt"
 & "$runtime/node.exe" worker/build.mjs
 if ($LASTEXITCODE -ne 0) { throw 'UI build failed' }
-$assets = @('public/index.html','windows/app.mjs','windows/engines.mjs','windows/download.mjs','windows/studio.js','windows/studio.html',
+$assets = @('public/index.html','windows/app.mjs','windows/engines.mjs','windows/download.mjs','windows/voicestudio.mjs','windows/voicestudio-routes.mjs','windows/studio.js','windows/studio.html',
     'windows/vendor/speech-engines.json','worker/character.mjs','worker/accounts.mjs','worker/voice-policies.mjs',
     'deploy/vps/jobs.mjs','deploy/vps/aivis-memory.mjs','deploy/vps/aivis-cache.mjs','deploy/vps/aivis-models.json',
     'deploy/vps/cloud-catalog.mjs','deploy/vps/voicevox-versions.json','deploy/vps/sqlite.mjs','deploy/vps/downloads.mjs','deploy/vps/render-job.mjs')
