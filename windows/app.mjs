@@ -161,6 +161,8 @@ export async function createDesktop({dataDir, binDir = root, manager} = {}) {
       if (url.pathname === '/api/voicestudio/profiles') {
         if (!/^multipart\/form-data\s*;/i.test(input.headers['content-type'] || '')) throw problem(415, '请选择参考声音 WAV 文件。');
         const bytes = await readBody(input, 20 * 1024 * 1024 + 64 * 1024);
+        // VoiceStudio can spend several minutes preparing an uploaded voice.
+        input.socket.setTimeout(0);
         const upload = new Request(url, {method, headers:input.headers, body:bytes, signal});
         return voiceStudio.importProfile(upload, signal);
       }
