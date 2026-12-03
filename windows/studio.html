@@ -34,11 +34,11 @@
         <label for="vsReference">参考录音 <small>WAV，最多 20 MiB</small></label>
         <input id="vsReference" name="ref_audio" type="file" accept=".wav,audio/wav,audio/x-wav" required>
         <div class="voice-filters">
-          <div><label for="vsProfileName">音色名称</label><input id="vsProfileName" name="name" type="text" required></div>
+          <div><label for="vsProfileName">音色名称</label><input id="vsProfileName" name="name" type="text" maxlength="120" required></div>
           <div><label for="vsReferenceLanguage">录音语言</label><select id="vsReferenceLanguage" name="language"></select></div>
         </div>
         <label for="vsTranscript">参考录音原文 <small>选填</small></label>
-        <textarea id="vsTranscript" name="ref_text" rows="2"></textarea>
+        <textarea id="vsTranscript" name="ref_text" rows="2" maxlength="4000"></textarea>
         <button id="vsSaveProfile" type="submit">保存音色</button>
       </form>
     </details>
